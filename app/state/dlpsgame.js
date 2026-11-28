@@ -124,11 +124,16 @@ function headingBefore(html, index) {
   return matches.length ? matches[matches.length - 1][0].trim() : "";
 }
 
+export function parseGameCover(html) {
+  const cover = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
+  return cover ? decodeEntities(cover) : null;
+}
+
 // A game's page: the table (NAME, LANGUAGE, RELEASE, GENRE), the cover, the description and every
 // download block (releases), in the order of the page.
 export function parseGame(html) {
   const title = stripTags(/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? "");
-  const cover = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1] ?? null;
+  const cover = parseGameCover(html);
   const fields = {};
   const cells = [...html.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((match) => stripTags(match[1]));
   for (let i = 0; i + 1 < cells.length; i++) {

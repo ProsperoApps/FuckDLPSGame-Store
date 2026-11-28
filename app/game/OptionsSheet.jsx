@@ -19,7 +19,7 @@ import { Text, View, useIsFocused } from '@ps5-react/core';
       /* @__PURE__ */ (0, jsx)(Icon, { name: icon, size: 18, color: ink2 }),
       /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 3 }, children: [
         /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", fontSize: 23, fontWeight: 600, color: "#eeeeee" }, children: label }),
-        /* @__PURE__ */ (0, jsx)(Text, { style: [{ width: 600, fontFamily: "Inter-Regular", fontSize: 21, numberOfLines: 2, ellipsizeMode: "tail", lineHeight: 30 }, { color: ink2 }], children: detail2 })
+        detail2 ? /* @__PURE__ */ (0, jsx)(Text, { style: [{ width: 600, fontFamily: "Inter-Regular", fontSize: 21, numberOfLines: 2, ellipsizeMode: "tail", lineHeight: 30 }, { color: ink2 }], children: detail2 }) : null
       ] })
     ] });
   }
@@ -42,9 +42,10 @@ import { Text, View, useIsFocused } from '@ps5-react/core';
     const face = armed ? { ...item, ...item.armed } : item;
     return /* @__PURE__ */ (0, jsx)(View, { autoFocus, onPress: press3, onBlur: () => setArmed(false), style: (_state) => [{ position: "relative", flexDirection: "row", alignItems: "center", gap: 18, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 18 }, _state.focused ? { backgroundColor: "#1b1f29" } : null], children: /* @__PURE__ */ (0, jsx)(OptionFace, { icon: face.icon, label: face.label, detail: face.detail }) });
   }
-  function OptionsSheet({ title, items, onClose }) {
+  function OptionsSheet({ heading, title, items, onClose }) {
     const t2 = useT();
-    return /* @__PURE__ */ (0, jsx)(SideSheet, { title: t2("download.optionsTitle"), subtitle: title, onClose, children: /* @__PURE__ */ (0, jsx)(View, { style: { gap: 6, padding: 9 }, children: items.map((item, index) => /* @__PURE__ */ (0, jsx)(Option, { item, autoFocus: index === 0, onClose }, item.label)) }) });
+    const selected = Math.max(0, items.findIndex((item) => item.selected));
+    return /* @__PURE__ */ (0, jsx)(SideSheet, { title: heading ?? t2("download.optionsTitle"), subtitle: title, onClose, children: /* @__PURE__ */ (0, jsx)(View, { style: { gap: 6, padding: 9 }, children: items.map((item, index) => /* @__PURE__ */ (0, jsx)(Option, { item, autoFocus: index === selected, onClose }, item.key ?? item.label)) }) });
   }
 
 export { OptionsSheet };

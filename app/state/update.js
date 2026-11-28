@@ -22,15 +22,10 @@ import { Archives, Downloads, FileSystem, Http, Platform } from '@ps5-react/core
     if (Platform.OS !== "ps5" || (installDir && !image)) return (tag) => `FuckDLPSGame-Store-v${tag.replace(/^v/, "")}.zip`;
     return null;
   }
-  var foundInstall;
-  var located = new Promise((resolve2) => {
-    foundInstall = resolve2;
-  });
   var updater;
   async function instance2() {
     if (updater) return updater;
     const install = await location();
-    foundInstall(install);
     const override = FEED_OVERRIDES.find((path) => {
       try {
         return FileSystem.exists(path);
@@ -102,12 +97,5 @@ import { Archives, Downloads, FileSystem, Http, Platform } from '@ps5-react/core
     }
     return (await instance2()).install(update, onProgress);
   }
-  function useFolderInstall() {
-    const [folder, setFolder] = (0, useState)(false);
-    (0, useEffect)(() => {
-      if (Platform.OS === "ps5") located.then((install) => setFolder(Boolean(install.installDir)));
-    }, []);
-    return folder;
-  }
 
-export { installUpdate, useAvailableUpdate, useFolderInstall };
+export { installUpdate, useAvailableUpdate };

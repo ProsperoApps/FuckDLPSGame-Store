@@ -34,6 +34,7 @@
     "recent.json": isStringList,
     // What a card needs of a game the catalog has not reached yet (state/catalog.js remember): id -> {title, cover}.
     "games.json": isRecord,
+    "covers.json": isRecord,
     "searches.json": isStringList,
     // The startup notice's own marker: a record with the version that saw it. Registered so
     // loadList accepts it, the same way the old welcome gate kept "qr.json".

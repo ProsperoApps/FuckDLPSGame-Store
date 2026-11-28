@@ -1,5 +1,5 @@
-// The store's catalog, read live from dlpsgame.com by its HTML (state/dlpsgame.js), with no copy kept:
-// every launch asks the site again. The lists are made in steps while the store runs, and each step
+// The store's catalog, read live from dlpsgame.com by its HTML (state/dlpsgame.js). Cover URLs are
+// reused from disk as titles arrive. The lists are made in steps while the store runs, and each step
 // announces itself (subscribe) so the screens draw what arrived:
 //   1. page 1 of the PS5 and PS4 categories: the newest 20 of each, with their covers, so the first
 //      screen has something to show at once;
@@ -13,7 +13,7 @@
 
 import { Http, Image } from '@ps5-react/core';
 import { formatDate2, formatNumber2, t } from '../i18n/core.js';
-import { GENRES, SITE, categoryUrl, lastPage, lastPageOf, parseCategory, parseGame, parseList, platformOf, searchUrl } from './dlpsgame.js';
+import { GENRES, SITE, categoryUrl, lastPage, lastPageOf, parseCategory, parseGame, parseGameCover, parseList, platformOf, searchUrl } from './dlpsgame.js';
 import { turnBegin, turnEnd } from './net-turn.js';
 import { loadList, saveList } from './saved.js';
 
@@ -32,6 +32,21 @@ import { loadList, saveList } from './saved.js';
   // the favorites, the downloads and the screens keep); and what each game's page said.
   var games = [];
   var byId = /* @__PURE__ */ new Map();
+  var COVER_FILE = "covers.json";
+  var isCoverUrl = (value) => typeof value === "string" && /^https?:\/\/[^\s]+$/i.test(value);
+  var coverUrls = new Map(Object.entries(loadList(COVER_FILE, "catalog covers")).filter(([, url]) => isCoverUrl(url)));
+  var coverSave = null;
+  function setCover(game, cover) {
+    if (!isCoverUrl(cover)) return;
+    if (game.art.cover !== cover) game.art = { ...game.art, cover };
+    if (coverUrls.get(game.id) === cover) return;
+    coverUrls.set(game.id, cover);
+    // Keep partial progress without rewriting the entire index for every page.
+    coverSave ??= setTimeout(() => {
+      coverSave = null;
+      saveList(COVER_FILE, "catalog covers", Object.fromEntries(coverUrls));
+    }, 5000);
+  }
   var details = /* @__PURE__ */ new Map();
   var NONE = Object.freeze([]);
   var listeners = /* @__PURE__ */ new Set();
@@ -111,7 +126,7 @@ import { loadList, saveList } from './saved.js';
     if (!platform) return null;
     let game = byId.get(slug);
     if (!game) {
-      game = makeGame({ slug, title, url, cover, platform });
+      game = makeGame({ slug, title, url, cover: coverUrls.get(slug), platform });
       byId.set(slug, game);
       games.push(game);
     } else if (game.unlisted) {
@@ -120,7 +135,7 @@ import { loadList, saveList } from './saved.js';
       game.haystack = fold(title);
       games.push(game);
     }
-    if (cover && !game.art.cover) game.art = { ...game.art, cover };
+    setCover(game, cover);
     if (rank < game.rank) game.rank = rank;
     return game;
   }
@@ -135,6 +150,18 @@ import { loadList, saveList } from './saved.js';
     { kind: "list", slug: "list-all-game-ps4" }
   ];
   var queue = firstSteps();
+  var coverQueue = new Map();
+  var checkedCovers = new Set();
+  var COVER_BURST = 3;
+  var coverBurst = 0;
+  function prioritizeCovers(visibleGames) {
+    const next = new Map();
+    for (const game of visibleGames) {
+      if (game.art.cover || checkedCovers.has(game.id)) continue;
+      next.set(game.id, coverQueue.get(game.id) ?? { kind: "cover", slug: game.id, game });
+    }
+    coverQueue = next;
+  }
   var lastKnown = {};
   var genreState = /* @__PURE__ */ new Map();
   async function fetchText(url, signal, maxBytes = MAX_PAGE_BYTES) {
@@ -148,6 +175,10 @@ import { loadList, saveList } from './saved.js';
     for (let page = 2; page <= last; page++) queue.push({ kind: "feed", slug, page });
   }
   async function runStep(step, signal) {
+    if (step.kind === "cover") {
+      setCover(step.game, parseGameCover(await fetchText(step.game.url, signal)));
+      return;
+    }
     if (step.kind === "list") {
       const items = parseList(await fetchText(`${SITE}/${step.slug}/`, signal, MAX_LIST_BYTES));
       for (const item of items) take(item);
@@ -174,6 +205,11 @@ import { loadList, saveList } from './saved.js';
     }
   }
   var leave = (step) => {
+    if (step.kind === "cover") {
+      checkedCovers.add(step.slug);
+      coverQueue.delete(step.slug);
+      return;
+    }
     const at = queue.indexOf(step);
     if (at >= 0) queue.splice(at, 1);
   };
@@ -186,11 +222,18 @@ import { loadList, saveList } from './saved.js';
       queue = firstSteps();
       announce(true);
     }
-    while (queue.length && !signal?.aborted) {
-      const step = queue[0];
+    while (!signal?.aborted) {
+      const next = queue[0];
+      const startup = next?.kind === "list" || (next?.kind === "feed" && next.page === 1);
+      const cover = !startup && (!next || coverBurst < COVER_BURST)
+        ? [...coverQueue.values()].find(({ game }) => !game.art.cover)
+        : null;
+      const step = cover || next;
+      if (!step) break;
       try {
         await runStep(step, signal);
         leave(step);
+        coverBurst = cover ? Math.min(coverBurst + 1, COVER_BURST) : 0;
         announce();
         await sleep(PAGE_DELAY_MS);
       } catch (error2) {
@@ -279,7 +322,7 @@ import { loadList, saveList } from './saved.js';
         game.title = data.title;
         game.haystack = fold(data.title);
       }
-      if (data.cover && !game.art.cover) game.art = { ...game.art, cover: data.cover };
+      if (!game.art.cover) setCover(game, data.cover);
       if (data.release && /^\d{4}$/.test(data.release)) game.year = Number(data.release);
       const wanted = (data.genre ?? "").toLowerCase();
       const genre = GENRES.find((entry) => entry.name.toLowerCase() === wanted || entry.slug === wanted);
@@ -384,7 +427,7 @@ import { loadList, saveList } from './saved.js';
     const platform = platformOf(id);
     if (!platform) return void 0;
     const kept = remembered[id];
-    const game = makeGame({ slug: id, title: kept?.title ?? titleOfSlug(id), url: `${SITE}/${id}/`, cover: kept?.cover, platform });
+    const game = makeGame({ slug: id, title: kept?.title ?? titleOfSlug(id), url: `${SITE}/${id}/`, cover: coverUrls.get(id) ?? kept?.cover, platform });
     game.unlisted = true;
     byId.set(id, game);
     return game;
@@ -492,4 +535,4 @@ import { loadList, saveList } from './saved.js';
     return formatNumber2(n);
   }
 
-export { FACETS, NO_FILTERS, SORTS, activeCount, addedAt, catalogDone, catalogStatus, editionsOf, ensureGenres, facetLabel, facetSummary, facetTitle, filterGames, formatCount, formatDate3, genreLabel, genreLoading, genres, getGame, rememberGame, detailState, isHidden, listedId, loadDetail, optionLabel, relatedGames, retryDetail, runCatalog, searchGames, searchRemote, newestGames, showcase, sortGames, sortLabel, subscribe, summaryOf, toggleValue, warmCovers };
+export { FACETS, NO_FILTERS, SORTS, activeCount, addedAt, catalogDone, catalogStatus, editionsOf, ensureGenres, facetLabel, facetSummary, facetTitle, filterGames, formatCount, formatDate3, genreLabel, genreLoading, genres, getGame, rememberGame, detailState, isHidden, listedId, loadDetail, optionLabel, prioritizeCovers, relatedGames, retryDetail, runCatalog, searchGames, searchRemote, newestGames, showcase, sortGames, sortLabel, subscribe, summaryOf, toggleValue, warmCovers };

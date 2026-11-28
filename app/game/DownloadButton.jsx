@@ -46,21 +46,23 @@ import { DownloadFormats, Platform, Text, View, motion } from '@ps5-react/core';
       const owned2 = jobs.map((job3) => releases.findIndex((release2) => release2.id === (job3.requestedId ?? job3.release.id))).find((index) => index >= 0);
       return owned2 ?? preferredRelease(releases);
     });
-    const [roots] = (0, useState)(() => {
+    const [roots, setRoots] = (0, useState)(() => {
       try {
         return storageRoots();
       } catch {
         return ["/data"];
       }
     });
-    const [storage, setStorage] = (0, useState)(() => {
+    const [selectedRoot, setSelectedRoot] = (0, useState)(() => {
       const first = releases[preferredRelease(releases)];
       // The drive picked last time (issue #103), unless it went away or has no room for this release.
-      return storageIndex(roots, downloadRoot(), (root2) => {
+      const index = storageIndex(roots, downloadRoot(), (root2) => {
         const need2 = spaceNeeded(first, root2);
         return !need2 || freeBytes(root2) >= need2 + MARGIN2;
       });
+      return roots[index];
     });
+    const storage = Math.max(0, roots.indexOf(selectedRoot));
     const release = releases[selected];
     const download = useDownload(game, release, roots[storage]);
     const { progress, restart, remove, deleteFromDisk, job: job2, error: error2 } = download;
@@ -203,10 +205,37 @@ import { DownloadFormats, Platform, Text, View, motion } from '@ps5-react/core';
     const mainFocus = `download:${game.id}`;
     const disabled = DISABLED.includes(status);
     const sourceChoice = releases.length > 1 || editions.length > 1;
+    const chooseStorage = () => {
+      // Read the mounts again when opening the picker so a drive plugged in on this page can appear.
+      const available = storageRoots();
+      const current = available.includes(roots[storage]) ? roots[storage] : available[0];
+      setRoots(available);
+      onRequestDialog({
+        kind: "options",
+        heading: t2("settings.disk"),
+        title: game.title,
+        from: storageFocus,
+        items: available.map((root) => {
+          const selected = root === current;
+          const bytes = freeBytes(root);
+          return {
+            key: root,
+            icon: selected ? "check" : "folder",
+            label: driveName(root),
+            detail: bytes === null ? null : t2("download.free", { size: formatBytes(bytes) }),
+            selected,
+            onSelect: () => {
+              setSelectedRoot(root);
+              setDownloadRoot(root);
+            }
+          };
+        })
+      });
+    };
     const chain = [
       mainFocus,
       choosing && release && sourceChoice && sourceFocus,
-      !job2 && roots.length > 1 && storageFocus,
+      !job2 && storageFocus,
       browser && browserFocus,
       job2 && queueFocus,
       options.length > 0 && moreFocus
@@ -274,13 +303,8 @@ import { DownloadFormats, Platform, Text, View, motion } from '@ps5-react/core';
         {
           focusKey: storageFocus,
           nextFocusDown: after(storageFocus),
-          onPress: roots.length > 1 ? () => {
-            // Picking a drive here picks it for the games after this one too (issue #103).
-            const next = (storage + 1) % roots.length;
-            setDownloadRoot(roots[next]);
-            setStorage(next);
-          } : null,
-          text: [t2("download.saveTo", { drive: driveName(roots[storage]) }), free[storage] !== null && t2("download.free", { size: formatBytes(free[storage]) })].filter(Boolean).join(" \xB7 ")
+          onPress: chooseStorage,
+          text: t2("download.saveTo", { drive: driveName(roots[storage]) })
         }
       ) : null,
       browser ? /* @__PURE__ */ (0, jsx)(

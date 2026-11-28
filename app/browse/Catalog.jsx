@@ -9,7 +9,7 @@ import { EmptyState } from './EmptyState.jsx';
 import { SortSelect } from './SortSelect.jsx';
 import { SPAN_MAX, fitBytes } from '../i18n/fit.js';
 import { useLocale, useT } from '../i18n/index.js';
-import { activeCount, ensureGenres, filterGames, sortGames } from '../state/catalog.js';
+import { activeCount, ensureGenres, filterGames, prioritizeCovers, sortGames } from '../state/catalog.js';
 import { useNavActions } from '../state/nav.jsx';
 import { useStore } from '../state/store.jsx';
 import { ButtonGlyph } from '../ui/ButtonHints.jsx';
@@ -24,6 +24,14 @@ import { FocusScope, Image, Text, View, VirtualList, useIsFocused } from '@ps5-r
   var CARD_WIDTH = 196;
   var CARD_HEIGHT = 261 + DETAILED_CAPTION;
   var FIRST = COLUMNS * 3;
+  function prioritizeGrid(games, focusedId) {
+    const index = games.findIndex((game) => game.id === focusedId);
+    const row = Math.max(0, Math.floor(index / COLUMNS));
+    const start = Math.max(0, row - 1) * COLUMNS;
+    const focused = games[index];
+    const nearby = games.slice(start, start + FIRST).filter((game) => game !== focused);
+    prioritizeCovers(focused ? [focused, ...nearby] : nearby);
+  }
   var STEP = 3;
   var AHEAD = [2, 5];
   var SETTLE_MS2 = 200;
@@ -58,6 +66,15 @@ import { FocusScope, Image, Text, View, VirtualList, useIsFocused } from '@ps5-r
     }, [filled]);
     const all = (0, useRef)(games2);
     all.current = games2;
+    const focusedId = (0, useRef)(null);
+    const focusTimer = (0, useRef)(null);
+    (0, useEffect)(() => {
+      prioritizeGrid(games2, focusedId.current);
+    }, [games2]);
+    (0, useEffect)(() => () => {
+      clearTimeout(focusTimer.current);
+      prioritizeCovers([]);
+    }, []);
     const renderItem = (0, useCallback)(
       ({ item: game, index }) => /* @__PURE__ */ (0, jsx)(
         GameCard,
@@ -68,7 +85,12 @@ import { FocusScope, Image, Text, View, VirtualList, useIsFocused } from '@ps5-r
           rowEnd: index % COLUMNS === COLUMNS - 1 || index === all.current.length - 1,
           rowStart: index % COLUMNS === 0,
           enterDelay: entering.current ? index * STAGGER : void 0,
-          onFocus: () => prefetchBelow(all.current, index),
+          onFocus: () => {
+            focusedId.current = game.id;
+            clearTimeout(focusTimer.current);
+            focusTimer.current = setTimeout(() => prioritizeGrid(all.current, game.id), SETTLE_MS2);
+            prefetchBelow(all.current, index);
+          },
           onPress: () => openGame(game.id, `card:${game.id}`)
         }
       ),
