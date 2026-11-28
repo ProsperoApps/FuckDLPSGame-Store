@@ -30,15 +30,12 @@ import { playError, playNotify } from './sounds.js';
 import { GUTTER, HAIRLINE, HAIRLINE_FOCUS, RADIUS_CARD, RADIUS_PILL, ROW_H, SEGMENT_H } from './tokens.js';
 import { ButtonHints } from './ButtonHints.jsx';
 import { HINT } from './Legend.jsx';
-import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transitions, useIsFocused } from '@ps5-react/core';
+import { FileSystem, FocusScope, ScrollView, Text, View, motion, transitions, useIsFocused } from '@ps5-react/core';
 
   var nameOf = (code) => LOCALES.find((locale2) => locale2.code === code).name;
   var listAnim = { hidden: {}, shown: { transition: { staggerChildren: 0.04, delayChildren: 0.08 } } };
   var itemAnim = { hidden: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0, transition: transitions.panel } };
   var SETTINGS_HINTS = [HINT.select, HINT.back];
-  // The broken-link report: the settings screen cannot know which link failed, so it opens the
-  // store's own form straight away and the form asks for the game and the address.
-  var REPORT_URL = "https://github.com/ProsperoApps/FuckDLPSGame-Store/issues/new?template=broken-link.yml&title=%5BBroken%20link%5D%20";
 
   function CategoryRow({ icon, label, detail: detail2, current, focusKey, autoFocus, onPress }) {
     const focused = useIsFocused();
@@ -347,14 +344,6 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
         playError();
       }
     };
-    const openReport = () => {
-      try {
-        if (!Linking.openURL(REPORT_URL)) throw new Error("the browser did not open");
-        playNotify();
-      } catch {
-        setStatus({ kind: "error", text: t2("settings.reportFailed") });
-      }
-    };
     const applyImport = (parsed) => {
       if (parsed.wishlist) actions.replaceWishlist(parsed.wishlist);
       if (parsed.recent) replaceRecent(parsed.recent);
@@ -401,7 +390,6 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
         setStatus(null);
         setView("backup");
       }, children: /* @__PURE__ */ (0, jsx)(LanguageFace, { name: t2("backup.import"), detail: t2("backup.importDetail"), checked: false }) }) }),
-      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(FlatRow, { focusKey: "settings:report", onPress: openReport, children: /* @__PURE__ */ (0, jsx)(LanguageFace, { name: t2("settings.reportBrokenLink"), detail: t2("settings.reportBrokenLinkDetail"), checked: false }) }) })
     ] });
     const detail2 = view === "backup" ? /* @__PURE__ */ (0, jsx)(BackupList, { onImport: applyImport, onBack: () => setView("settings") }) : category === "general" ? general : category === "language" ? language : data;
     return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back2, onAction: () => true, children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
