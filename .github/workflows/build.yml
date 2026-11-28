@@ -91,24 +91,24 @@ jobs:
 
       - name: Package
         run: |
-          sudo bash packaging/make-exfat.sh ps5-react/dist/PPSA98520 PadrinoStore.exfat PADRINO
+          sudo bash packaging/make-exfat.sh ps5-react/dist/PPSA98520 PPSA98520.exfat PADRINO
           # The in-app updater fetches one name, for an image install: the image
           # alone at the root of update.zip.
-          zip -q -X -j update.zip PadrinoStore.exfat
+          zip -q -X -j update.zip PPSA98520.exfat
           # The versioned ZIP contains the full app folder (data/homebrew/PPSA98520).
           # The updater extracts it over the install dir with backup + rollback.
           folder_zip="FuckDLPSGame-Store-${RELEASE_TAG}.zip"
           (cd ps5-react/dist && zip -q -X -r "$GITHUB_WORKSPACE/$folder_zip" PPSA98520)
           unzip -l update.zip
           unzip -l "$folder_zip" | head -20
-          ls -l PadrinoStore.exfat update.zip "$folder_zip" ps5-react/dist/
+          ls -l PPSA98520.exfat update.zip "$folder_zip" ps5-react/dist/
 
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
           name: FuckDLPSGame Store
           path: |
-            PadrinoStore.exfat
+            PPSA98520.exfat
             update.zip
             FuckDLPSGame-Store-${{ env.RELEASE_TAG }}.zip
             ps5-react/dist/PPSA98520.receipt.json

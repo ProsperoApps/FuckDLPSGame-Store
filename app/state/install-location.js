@@ -1,6 +1,5 @@
 // ../pub-game-store/native/state/install-location.js
 // reconstructed from the esbuild bundle in eboot.bin
-// MODIFIED: the fallback finds the image under its released name, PadrinoStore.exfat, too.
 
 
   var SHADOWMOUNT = "http://127.0.0.1:10101/api/v1/games/info";
@@ -34,8 +33,14 @@
     if (type === "image" && path.endsWith(".exfat")) return { image: path };
     throw new Error(`ShadowMount runs FuckDLPSGame Store from ${path}, an install of type ${type}`);
   }
-  // PadrinoStore.exfat as released, or PadrinoStore-PPSA98520….exfat from before the rename.
-  var imagesIn = ({ fs, dir: dir2, title }) => fs.exists(dir2) ? fs.readDir(dir2).filter((entry2) => !entry2.isDirectory && new RegExp(`^PadrinoStore(?:-${title})?\\b.*\\.exfat$`, "i").test(entry2.name)).map((entry2) => ({ image: `${dir2}/${entry2.name}` })) : [];
+  function imagesIn({ fs, dir, title }) {
+    if (!fs.exists(dir)) return [];
+    const current = `${title.toLowerCase()}.exfat`;
+    const legacy = new RegExp(`^PadrinoStore(?:-${title})?\\b.*\\.exfat$`, "i");
+    return fs.readDir(dir)
+      .filter((entry) => !entry.isDirectory && (entry.name.toLowerCase() === current || legacy.test(entry.name)))
+      .map((entry) => ({ image: `${dir}/${entry.name}` }));
+  }
   function inHomebrew({ fs, roots, title }) {
     const found = roots().flatMap((root2) => [
       ...fs.exists(`${root2}/homebrew/${title}/eboot.bin`) ? [{ installDir: `${root2}/homebrew/${title}` }] : [],

@@ -50,7 +50,8 @@ import { formatBytes } from './size.js';
         // tamaño es la referencia con la que la instalación comprueba que la extracción rindió el
         // archivo entero antes de sustituir la imagen instalada. Si el release no la publica, la
         // referencia queda en null y la instalación sigue como siempre.
-        const imageAsset = (release.assets || []).find((item) => item.name === "PadrinoStore.exfat");
+        const imageAsset = release.assets?.find((item) => item.name === "PPSA98520.exfat")
+          ?? release.assets?.find((item) => item.name === "PadrinoStore.exfat");
         return { version: release.tag_name.replace(/^v/, ""), notes: release.body || "", url: file.browser_download_url, size: file.size, sha256, imageSize: imageAsset?.size ?? null };
       }
       throw lastError ?? new Error("No update feed answered");
