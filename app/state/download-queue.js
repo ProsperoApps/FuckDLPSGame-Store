@@ -2487,17 +2487,8 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
           captures.set(id, session);
           job2.captureMode = "post";
           delete job2.captureError;
-          // A post already read: its links are still in the browser's memory, where a new capture would
-          // pass over them as known. The list comes back as it was, and the site opens as well.
-          const saved = job2.postLists?.[postPage];
-          if (saved?.length) {
-            job2.postLinks = saved;
-            job2.captureState = "choose";
-            notifications.show(t("downloads.notice.postLinks"), job2.title);
-            change();
-            if (!linking?.openURL(webURL(postPage).url)) console.log("[browser-capture] the post page could not be opened again");
-            return;
-          }
+          // Every press reads the post again: the page opens and the dialog waits until its links are read
+          // (a post already open in the browser is read at once, so nothing is lost by not reusing the list).
           job2.captureState = "preparing";
           change();
           void capturePostLinks(job2, postPage, session);

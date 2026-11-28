@@ -95,6 +95,25 @@ def ftp_mkdirs(ftp, path):
         ftp_chmod(ftp, cur)
 
 
+def upload_atomic(ftp, local, remote):
+    """Sent under a temporary name, then swapped in: a file the running app holds open answers
+    "550 Text file busy" to a direct STOR, but it can be deleted and replaced."""
+    folder, name = remote.rsplit("/", 1)
+    temporary = f"{folder}/.{name}.upload"
+    for path in (temporary,):
+        try:
+            ftp.sendcmd(f"DELE {path}")
+        except ftplib.error_perm:
+            pass
+    with local.open("rb") as src:
+        ftp.storbinary(f"STOR {temporary}", src, blocksize=1 << 20)
+    try:
+        ftp.sendcmd(f"DELE {remote}")
+    except ftplib.error_perm:
+        pass
+    ftp.rename(temporary, remote)
+
+
 def deploy(ip, port):
     print(f"==> deploy to ftp://{ip}:{port}{REMOTE}/", flush=True)
     files = sorted(p for p in DIST.rglob("*") if p.is_file())
@@ -114,8 +133,7 @@ def deploy(ip, port):
             ftp_mkdirs(ftp, folder)
             made.add(folder)
         print(f"==> [{index}/{len(files)}] {relative}", flush=True)
-        with local.open("rb") as src:
-            ftp.storbinary(f"STOR {remote}", src, blocksize=1 << 20)
+        upload_atomic(ftp, local, remote)
         ftp_chmod(ftp, remote)
     try:
         ftp.quit()
