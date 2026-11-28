@@ -1,13 +1,10 @@
 name: build
 
-# A push to main builds and publishes: the release is public, the tag is unique per run, and the
-# in-app updater (releases/latest) picks it up on its own. The version is injected into the build
-# workspace only, so no build number is ever committed.
+# A push to main builds the app and publishes the version declared in app/version.js once.
 on:
   push:
     branches: [main]
-  # Manual runs: pick ANY branch in the UI (hotfix without touching main). The run number is
-  # repo-global and monotonic, so a hotfix build is still greater than anything released before.
+  # Manual runs can build and publish from the branch selected in GitHub Actions.
   workflow_dispatch:
 
 permissions:
@@ -24,36 +21,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Stamp the build version
-        # Each run is its own release, so each run needs a version no console has seen. The version
-        # is 1.<run>.0: the committed base stays 1.0.0 and every run is strictly greater, so the
-        # in-app updater (which only installs a strictly greater version) always accepts it. The PS5
-        # content version gets its own half (packager requires NN.NNN.NNN). The stamp lives in the
-        # build workspace only, so no build number is ever committed.
+      - name: Prepare the versioned build
         run: |
-          run=${{ github.run_number }}
-          python3 - "$run" <<'PY'
-          import json, pathlib, re, sys
-          run = int(sys.argv[1])
-          # The updater compares component-wise (Number per part) and only installs a strictly
-          # greater version, so 1.9.0 < 1.10.0 needs no zero padding.
-          p = pathlib.Path("app/version.js")
-          p.write_text(re.sub(r'var VERSION = "[^"]*"',
-                              f'var VERSION = "1.{run}.0"', p.read_text()), encoding="utf-8")
-          # The packager requires NN.NNN.NNN (three zero-padded digits per part).
-          p = pathlib.Path("app/app.json")
+          cp -a app "$RUNNER_TEMP/app"
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          app = pathlib.Path(os.environ["RUNNER_TEMP"]) / "app"
+          source = (app / "version.js").read_text(encoding="utf-8")
+          match = re.search(r'\bvar VERSION = "((?:0|[1-9][0-9]?)\.(?:0|[1-9][0-9]{0,2})\.(?:0|[1-9][0-9]{0,2}))";', source)
+          if not match:
+              raise SystemExit("app/version.js must declare a version in major.minor.patch format within the PS5 limits")
+          version = match[1]
+          major, minor, patch = map(int, version.split("."))
+          p = app / "app.json"
           c = json.loads(p.read_text(encoding="utf-8"))
-          c["version"] = f"01.{run:03d}.000"
+          c["version"] = f"{major:02d}.{minor:03d}.{patch:03d}"
           p.write_text(json.dumps(c, indent=2) + "\n", encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"APP_DIR={app}\nRELEASE_TAG=v{version}\n")
           PY
           # app.log names the build that wrote it: a draft rebuilt with the same version is otherwise
           # indistinguishable from the one before it. A local build keeps the committed "dev".
           printf 'var BUILD = { commit: "%s", built: "%s" };\n\nexport { BUILD };\n' \
-            "${GITHUB_SHA:0:7}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > app/build.js
-          cat app/build.js
-          cp -a app "$RUNNER_TEMP/app"
-          echo "APP_DIR=$RUNNER_TEMP/app" >> "$GITHUB_ENV"
-          grep 'var VERSION' app/version.js
+            "${GITHUB_SHA:0:7}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUNNER_TEMP/app/build.js"
+          cat "$RUNNER_TEMP/app/build.js"
+          grep 'var VERSION' "$RUNNER_TEMP/app/version.js"
           grep '"version"' "$RUNNER_TEMP/app/app.json"
 
       - name: Install the toolchain
@@ -122,17 +114,17 @@ jobs:
           if-no-files-found: error
 
       - name: Publish the release
-        # The tag is stamped from the run number, so it is always greater than what a console has
-        # already installed, and the feed (releases/latest) always points here. update.zip is the
-        # asset for an image install; the versioned ZIP is what the folder updater requests.
+        # update.zip is the asset for an image install; the versioned ZIP is for folder installs.
         # Release body = CHANGELOG.md section for the upcoming release (in-app "what's new" list).
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          run=${{ github.run_number }}
-          sha=$(echo "$GITHUB_SHA" | cut -c1-7)
-          tag="v1.$run"
+          tag="$RELEASE_TAG"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag is already published. Leaving it intact."
+            exit 0
+          fi
           folder_zip="FuckDLPSGame-Store-${tag}.zip"
           ln update-app.zip "$folder_zip"
           assets=(PadrinoStore.exfat update.zip "$folder_zip")
@@ -148,15 +140,10 @@ jobs:
             sed -i '/./,$!d' "$notes_file"
           fi
           if [ ! -s "$notes_file" ]; then
-            echo "FuckDLPSGame Store v1.$run — build $run ($sha)." > "$notes_file"
+            echo "FuckDLPSGame Store $tag (${GITHUB_SHA:0:7})." > "$notes_file"
           fi
           echo "Release notes preview:"; cat "$notes_file"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --notes-file "$notes_file"
-            gh release upload "$tag" "${assets[@]}" --clobber
-          else
-            gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
-              --title "FuckDLPSGame Store $tag" --notes-file "$notes_file"
-          fi
+          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
+            --title "FuckDLPSGame Store $tag" --notes-file "$notes_file"
           gh release view "$tag" --json tagName,isDraft,assets \
             --jq '"\(.tagName) draft=\(.isDraft) " + ([.assets[] | "\(.name) \(.size)"] | join(", "))'
