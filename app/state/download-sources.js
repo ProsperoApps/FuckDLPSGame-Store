@@ -15,7 +15,7 @@ import { turnBegin, turnEnd } from './net-turn.js';
     mediafire: ["mediafire.com"],
     buzzheavier: ["buzzheavier.com"],
     vikingfile: ["vikingfile.com", "vik1ngfile.site"],
-    datanodes: ["datanodes.to"],
+    datanodes: ["datanodes.to", "datanodes.co"],
     filekeeper: ["filekeeper.net"],
     rootz: ["rootz.so"]
   };
@@ -38,6 +38,8 @@ import { turnBegin, turnEnd } from './net-turn.js';
     const value = release.browserUrl || release.url;
     if (!value) return "unavailable";
     const { host: host2, path } = webURL(value);
+    if (release.requiresBrowser && (isHost(host2, "akirabox.to") || isHost(host2, "akirabox.com")) && !path.startsWith("/download/"))
+      return "browser";
     const provider = Object.keys(hosts2).find((name) => hosts2[name].some((domain) => isHost(host2, domain)));
     if (provider === "mediafire" && host2.startsWith("download")) return "direct";
     if (provider === "vikingfile" && /^\/d\//.test(path) && !release.browserUrl) return "direct";

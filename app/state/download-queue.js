@@ -12,9 +12,10 @@ import { INCOMPLETE_PART, STALE_PARTIAL, cause } from '../downloads/errors.js';
 import { t } from '../i18n/core.js';
 import { archivePassword } from './archive-password.js';
 import { BrowserRequired, archiveRefusal, cancellation, createSourceResolver, sourceKind, webURL } from './download-sources.js';
-import { POST_PREFIX, isPostURL, parsePostLabels, parsePostLinks, postNumber } from './post-links.js';
+import { POST_PREFIX, isPostURL, parsePostLabels, parsePostLinks, postArchiveSets, postNumber } from './post-links.js';
 import { LINK_PREFIX, captureAnchor, linkForLog, otherSourceLink, validateCapturedLink } from './browser-links.js';
 import { readJSON } from './read-json.js';
+import { volumeInfo } from './release-sets.js';
 import { recoverPackageJobs, refreshPackageJobs } from './recover-packages.js';
 import { releaseAwake, requestAwake } from './keep-awake.js';
 import { finishedHeaders, inspectHeaders, optionalHeaders } from './archive-headers.js';
@@ -1479,17 +1480,20 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
       ].filter(Boolean).flatMap((path) => [path, ...[".complete", ".complete.tmp", ".part", ".resume", ".resume.tmp"].map((suffix) => path + suffix)]);
       return [...new Set(paths)].filter((path) => managed(path) && !jobs.some((other) => other !== job2 && [other.artifact.destination, other.downloadDestination, other.output, other.publishTo].some((owned2) => owned2 && (owned2 === path || owned2.startsWith(`${path}/`)))));
     }
+    function setVolumes(release, artifact) {
+      return release.parts.map((part) => ({
+        number: part.number,
+        destination: `${artifact.directory}/part-${part.number}.bin`,
+        written: 0,
+        completed: false
+      }));
+    }
     async function executeSet(job2, signal) {
       if (job2.release.unavailableReason) throw new Error(job2.release.unavailableReason);
       const root2 = storageIdentity(job2);
       if (!job2.rootIdentity) job2.rootIdentity = root2;
       fs.mkdir(job2.artifact.directory, { recursive: true });
-      job2.parts || (job2.parts = job2.release.parts.map((part) => ({
-        number: part.number,
-        destination: `${job2.artifact.directory}/part-${part.number}.bin`,
-        written: 0,
-        completed: false
-      })));
+      job2.parts ??= setVolumes(job2.release, job2.artifact);
       let streamed = null;
       try {
         for (let index = 0; index < job2.parts.length; index++) {
@@ -1994,6 +1998,7 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
       delete job2.captureFile;
       delete job2.postLinks;
       delete job2.postChoices;
+      delete job2.pendingArchiveSet;
       // The host the player chose from a post was only the capture's page: the source's own comes back.
       if (job2.postOrigin) {
         job2.browserUrl = job2.postOrigin;
@@ -2003,8 +2008,25 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
     function continueJob(job2, url, verifiedOptions) {
       if (job2.state !== "awaiting-browser" || active2?.job === job2) return;
       webURL(url);
+      const archiveSet = job2.pendingArchiveSet;
+      let nextArchive;
+      if (archiveSet) {
+        const named = volumeInfo("", url);
+        if (named && named.number !== 1) throw new Error("Enter the final file link for part 1.");
+        const { id, filename, parts, format } = archiveSet;
+        const release = { ...job2.release, id, filename, parts, format, sizeBytes: null, sha256: void 0 };
+        const artifact = artifactFor(release, job2.root);
+        if (fs.exists(artifact.destination) || fs.exists(artifact.directory) ||
+            jobs.some((other) => other !== job2 && other.artifact.destination === artifact.destination))
+          throw new Error("Another download already owns this archive set.");
+        nextArchive = { release, artifact, parts: setVolumes(release, artifact), partIndex: 0, total: null };
+      }
       if (!(job2.parts?.[job2.partIndex]?.written ?? job2.written) && job2.rootIdentity && !job2.adopted) {
         for (const path of partialFiles(job2)) if (fs.exists(path)) fs.remove(path);
+      }
+      if (nextArchive) {
+        Object.assign(job2, nextArchive);
+        delete job2.downloadDestination;
       }
       if (job2.parts) job2.parts[job2.partIndex].options = verifiedOptions;
       job2.options = job2.parts ? void 0 : verifiedOptions;
@@ -2188,7 +2210,8 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         // A LinkVault record's catalog size is the whole vault's, not the file's: compared with the
         // captured file it refused the right one every time. Only a direct host's size is evidence.
         const vaulted = webURL(job2.browserUrl).host === "link-vault.org";
-        const catalogBytes = vaulted ? null : source2.sizeBytes || null;
+        const archiveSet = job2.pendingArchiveSet;
+        const catalogBytes = vaulted || archiveSet ? null : source2.sizeBytes || null;
         const akiraBox = /(?:^|\.)akirabox\.(?:com|to)$/.test(webURL(job2.browserUrl).host) || vaulted && /#AkiraBox$/.test(job2.browserUrl);
         const akiraPart = akiraBox ? linkPageMetadata(source2).part : null;
         // A link the probe refuses (a page, an expired route) does not end the session: the payload
@@ -2228,6 +2251,8 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
             // browser's memory, on the same host and named for the same game: the file has to be the
             // part this source is.
             if (akiraPart) requirePart(akiraPart, found.filename);
+            if (found.filename && (archiveSet || job2.parts))
+              requirePart(archiveSet ? 1 : job2.parts[job2.partIndex].number, found.filename);
           } catch (error2) {
             if (!current() || rejected.length >= 6) throw error2;
             console.log("[browser-capture] refused", linkForLog(result.url), "and scanning on:", error2.message);
@@ -2258,7 +2283,7 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         continueJob(job2, validated.url, {
           url: validated.url,
           expectedBytes: validated.expectedBytes,
-          sha256: source2.sha256 || void 0,
+          sha256: archiveSet ? void 0 : source2.sha256 || void 0,
           rejectHtml: true
         });
         console.log("[browser-capture] handoff finished; state:", job2.state);
@@ -2507,6 +2532,11 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         const session = captures.get(id);
         if (job2.state !== "awaiting-browser" || job2.captureState !== "choose" || !session || !job2.postLinks?.includes(url)) return;
         const source2 = job2.parts ? job2.currentSource : job2.release;
+        const archiveSet = !job2.parts && !job2.written && !job2.adopted
+          ? postArchiveSets(job2.postLinks, job2.postLabels).get(url)
+          : null;
+        job2.pendingArchiveSet = archiveSet;
+        if (archiveSet) url = archiveSet.parts[0].sources[0].browserUrl;
         job2.postChoices = job2.postLinks;
         delete job2.postLinks;
         // A post that lists other posts (one per host): that post is opened and read the same way.
@@ -2546,6 +2576,7 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         if (job2.state !== "awaiting-browser" || !session || !choices?.length) return;
         session.attempt = null;
         session.task?.cancel();
+        delete job2.pendingArchiveSet;
         job2.postLinks = choices;
         job2.captureMode = "post";
         job2.captureState = "choose";
@@ -2558,8 +2589,12 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
       },
       cancelBrowserCapture(id, { manual = false } = {}) {
         const job2 = find(id);
+        const archiveSet = job2.pendingArchiveSet;
         stopCapture(job2);
-        if (manual) job2.captureState = "failed";
+        if (manual) {
+          job2.captureState = "failed";
+          if (archiveSet) job2.pendingArchiveSet = archiveSet;
+        }
         change();
         pump();
       },

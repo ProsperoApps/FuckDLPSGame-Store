@@ -131,7 +131,8 @@ import { sourceKind, webURL } from './download-sources.js';
   }
   // A vault's record may stand for one part of a set; the page it opened has to be that part.
   function requirePart(part, filename) {
-    if (part && !new RegExp(`part[\\s._-]*0*${part}(?!\\d)`, "i").test(filename))
+    const volume = /part[\s._-]*(\d+)\.(?:rar|7z|zip)$/i.exec(filename);
+    if (part && (volume ? Number(volume[1]) !== part : !new RegExp(`part[\\s._-]*0*${part}(?!\\d)`, "i").test(filename)))
       throw new Error(`Captured file is not part ${part}. Reopen the page and download that part.`);
   }
 

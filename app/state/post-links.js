@@ -3,6 +3,7 @@
 // memory (native/ps5/payloads/browser/README.md, "Post mode"), and the player picks one here.
 
 import { webURL } from './download-sources.js';
+import { releaseSets, volumeInfo } from './release-sets.js';
 
   var POST_PREFIX = "https://downloadgameps3.net/archives/";
   var POST_HOSTS = ["downloadgameps3.net", "downloadgameps3.com"];
@@ -45,6 +46,30 @@ import { webURL } from './download-sources.js';
     for (const [link, label] of entries(text)) if (label?.trim()) labels[link] = label.trim().slice(0, 60);
     return labels;
   }
+  function postArchiveSets(links, labels) {
+    const sources = [];
+    for (const url of links) {
+      if (isPostURL(url)) continue;
+      const volume = volumeInfo(labels?.[url], url);
+      if (!volume) continue;
+      const { host } = webURL(url);
+      sources.push({
+        id: url,
+        record: host.replace(/^www\./, ""),
+        browserUrl: url,
+        provider: host.replace(/^www\./, ""),
+        label: volume.base || host,
+        volume: `part${volume.number}`,
+        requiresBrowser: true
+      });
+    }
+    const byLink = new Map();
+    for (const set of releaseSets(sources)) {
+      if (!set.parts || set.parts.length < 2 || set.unavailableReason) continue;
+      for (const { sources: [source] } of set.parts) byLink.set(source.browserUrl, set);
+    }
+    return byLink;
+  }
   // What the list's button says: the post's own text for the link, and where it leads.
   function postChoiceLabel(url, label) {
     if (!label) return postLinkLabel(url);
@@ -59,4 +84,4 @@ import { webURL } from './download-sources.js';
     return label.length > 60 ? `${label.slice(0, 57)}...` : label;
   }
 
-export { POST_PREFIX, isPostURL, parsePostLabels, parsePostLinks, postChoiceLabel, postLinkLabel, postNumber };
+export { POST_PREFIX, isPostURL, parsePostLabels, parsePostLinks, postArchiveSets, postChoiceLabel, postLinkLabel, postNumber };

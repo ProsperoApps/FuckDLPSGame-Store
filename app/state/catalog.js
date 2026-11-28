@@ -15,6 +15,7 @@ import { Http, Image } from '@ps5-react/core';
 import { formatDate2, formatNumber2, t } from '../i18n/core.js';
 import { GENRES, SITE, categoryUrl, lastPage, lastPageOf, parseCategory, parseGame, parseGameCover, parseList, platformOf, searchUrl } from './dlpsgame.js';
 import { turnBegin, turnEnd } from './net-turn.js';
+import { releaseSets, volumeInfo } from './release-sets.js';
 import { loadList, saveList } from './saved.js';
 
   var log = (message) => console.log(`[catalog] ${message}`);
@@ -363,12 +364,13 @@ import { loadList, saveList } from './saved.js';
   };
   function releasesOf(game, blocks) {
     const out = [];
-    for (const block of blocks) {
+    for (const [record, block] of blocks.entries()) {
       const named = block.heading ?? [block.id, block.region].filter(Boolean).join(" \u2013 ");
       for (const link of block.links) {
         if (link.kind !== "download") continue;
         const group = link.group && !/^(?:game|link)\b/i.test(link.group) ? link.group : null;
         const number = out.length;
+        const volume = volumeInfo(link.label, link.url) ?? volumeInfo(group);
         out.push({
           id: `${number}`,
           // The queue names the download's file from this, and the format is not known until the bytes
@@ -377,9 +379,11 @@ import { loadList, saveList } from './saved.js';
           filename: fileNameOf(game, block, number),
           titleId: block.id ?? void 0,
           provider: providerOf(link.url),
-          label: [group, named, block.version, block.firmware, link.site ? link.label : null, block.password ? `Password: ${block.password}` : null].filter(Boolean).join(" \u00b7 ") || game.title,
+          label: [volume ? volume.base : group, named, block.version, block.firmware, link.site && !volume ? link.label : null, block.password ? `Password: ${block.password}` : null].filter(Boolean).join(" \u00b7 ") || game.title,
+          record: `${game.id}/${record}`,
+          volume: volume ? `part${volume.number}` : "",
           version: block.version ?? void 0,
-          sizeBytes: sizeBytesOf(block.size),
+          sizeBytes: volume ? null : sizeBytesOf(block.size),
           // What the extraction asks for when the archive has a password (the page's "Password:" line).
           ...block.password ? { archivePassword: block.password } : {},
           browserUrl: link.url,
@@ -388,7 +392,7 @@ import { loadList, saveList } from './saved.js';
         });
       }
     }
-    return out;
+    return releaseSets(out);
   }
   // "22GB (Dump)", "16 GB", "700 MB" -> bytes; null when the block names no size.
   function sizeBytesOf(value) {

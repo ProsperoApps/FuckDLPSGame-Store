@@ -27,10 +27,26 @@ import { archivePassword } from './archive-password.js';
   // The DLC-only sources a console cannot install: the scene's dlc_emu kits (an ini and a fakelib of
   // replacement modules) and DLC images. A DLC in a PS5 package installs like any other, so it stays.
   var isDlcPack = (release) => isDlc(release) && release.format !== "pkg" && release.format !== "fpkg";
-  var VOLUME_NAME =/\bpart(\d+)\.(?:rar|7z|zip)\b/i;
+  const VOLUME_NAME = /(?:^|[^a-z0-9])part[\s._-]*(\d+)(?=\.(?:rar|7z|zip)$)/i;
+  const PART = /(?:^|[^a-z0-9])part[\s._-]*(\d+)\b/i;
+  function volumeInfo(label, url = "") {
+    let name = url.split(/[?#]/)[0].replace(/\/+$/, "").split("/").pop() || "";
+    try {
+      name = decodeURIComponent(name);
+    } catch {
+      // Keep the original spelling if the URL is malformed.
+    }
+    const text = VOLUME_NAME.test(name) ? name : (label || "").trim();
+    const named = VOLUME_NAME.exec(text);
+    const part = named ?? PART.exec(text);
+    if (!part || Number(part[1]) < 1 || Number(part[1]) > 1024) return null;
+    const remainder = text.slice(0, part.index) + text.slice(part.index + part[0].length);
+    const base = named ? remainder.trim() : remainder.replace(/[\s._-]+$/g, "").trim();
+    return { number: Number(part[1]), base };
+  }
   function missingVolumes(parts, declaredBytes) {
     if (parts.some((part, index) => part.number !== index + 1)) return "gap";
-    const volumes = parts.map((part) => VOLUME_NAME.exec(part.name || "")?.[1]);
+    const volumes = parts.map((part) => VOLUME_NAME.exec((part.name || "").split(/[?#]/)[0])?.[1]);
     if (volumes.some((digits, index) => digits && Number(digits) !== index + 1)) return "renumbered";
     if (parts.length === 1 && volumes[0]) return "count";
     const [first, last] = [parts[0], parts.at(-1)];
@@ -41,7 +57,7 @@ import { archivePassword } from './archive-password.js';
     const groups = /* @__PURE__ */ new Map();
     const output = [];
     for (const release of releases) {
-      const match = !isPatchOnly(release) && /\bpart\s*(\d+)\b/i.exec(release.label || release.volume || "");
+      const match = !isPatchOnly(release) && PART.exec(release.volume ?? release.label ?? "");
       if (!match) {
         output.push(release);
         continue;
@@ -51,12 +67,10 @@ import { archivePassword } from './archive-password.js';
         output.push({ ...release, unavailableReason: "Invalid volume number." });
         continue;
       }
-      const label = (release.label || "").replace(/\bpart\s*\d+\b/i, "").trim();
+      const label = release.volume ? release.label : (release.label || "").replace(PART, "").trim();
       const record = release.record ?? release.id.replace(/-\d+$/, "");
       const key = `${record}/${hostKey(release.provider)}/${label.toLowerCase()}`;
       let group = groups.get(key);
-      const first = group?.parts.find((part2) => part2.number === 1);
-      if (number2 === 1 && first && !first.sources.some((source2) => source2.url === release.url && source2.browserUrl === release.browserUrl)) group = void 0;
       if (!group) {
         group = { ...release, label, format: "archive-set", parts: [], sizeBytes: null, sha256: void 0, volume: void 0 };
         delete group.url;
@@ -77,8 +91,8 @@ import { archivePassword } from './archive-password.js';
     for (const group of output.filter((release) => release.parts)) {
       group.parts.sort((a, b) => a.number - b.number);
       const spellings = [...new Set(group.parts.map((part) => part.sources[0].provider))].join("+");
-      group.id = group.filename = `set-${stableKey(`${spellings}/${group.label.toLowerCase()}/${group.parts[0].sources[0].id}`)}`;
-      if (missingVolumes(group.parts.map((part) => ({ number: part.number, name: part.sources[0].url || part.sources[0].browserUrl }))))
+      group.id = group.filename = `set-${stableKey(`${group.record ?? ""}/${spellings}/${group.label.toLowerCase()}/${group.parts[0].sources[0].id}`)}`;
+      if (group.parts.length < 2 || missingVolumes(group.parts.map((part) => ({ number: part.number, name: part.sources[0].url || part.sources[0].browserUrl }))))
         group.unavailableReason = "This source has missing volumes. Choose another complete set.";
       try {
         const password = archivePassword(group);
@@ -96,4 +110,4 @@ import { archivePassword } from './archive-password.js';
   };
   var sameRelease = (saved, release) => saved.id === release.id || Boolean(link(saved)) && link(saved) === link(release) && saved.parts?.length === release.parts?.length;
 
-export { isDlc, isDlcPack, isPatchOnly, releaseSets, sameRelease };
+export { isDlc, isDlcPack, isPatchOnly, releaseSets, sameRelease, volumeInfo };
