@@ -1,14 +1,14 @@
 name: build
 
-# A push to main builds the app and publishes the version declared in app/version.js once.
+# Build downloadable artifacts. Releases are created manually.
 on:
   push:
     branches: [main]
-  # Manual runs can build and publish from the branch selected in GitHub Actions.
+  # Manual runs can build from the branch selected in GitHub Actions.
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-main
@@ -95,12 +95,13 @@ jobs:
           # The in-app updater fetches one name, for an image install: the image
           # alone at the root of update.zip.
           zip -q -X -j update.zip PadrinoStore.exfat
-          # update-app.zip: the full app folder, for a folder install (data/homebrew/PPSA98520).
+          # The versioned ZIP contains the full app folder (data/homebrew/PPSA98520).
           # The updater extracts it over the install dir with backup + rollback.
-          (cd ps5-react/dist && zip -q -X -r "$GITHUB_WORKSPACE/update-app.zip" PPSA98520)
+          folder_zip="FuckDLPSGame-Store-${RELEASE_TAG}.zip"
+          (cd ps5-react/dist && zip -q -X -r "$GITHUB_WORKSPACE/$folder_zip" PPSA98520)
           unzip -l update.zip
-          unzip -l update-app.zip | head -20
-          ls -l PadrinoStore.exfat update.zip update-app.zip ps5-react/dist/
+          unzip -l "$folder_zip" | head -20
+          ls -l PadrinoStore.exfat update.zip "$folder_zip" ps5-react/dist/
 
       - name: Upload
         uses: actions/upload-artifact@v4
@@ -109,41 +110,6 @@ jobs:
           path: |
             PadrinoStore.exfat
             update.zip
-            update-app.zip
+            FuckDLPSGame-Store-${{ env.RELEASE_TAG }}.zip
             ps5-react/dist/PPSA98520.receipt.json
           if-no-files-found: error
-
-      - name: Publish the release
-        # update.zip is the asset for an image install; the versioned ZIP is for folder installs.
-        # Release body = CHANGELOG.md section for the upcoming release (in-app "what's new" list).
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag="$RELEASE_TAG"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release $tag is already published. Leaving it intact."
-            exit 0
-          fi
-          folder_zip="FuckDLPSGame-Store-${tag}.zip"
-          ln update-app.zip "$folder_zip"
-          assets=(PadrinoStore.exfat update.zip "$folder_zip")
-          # Body: everything under "## Próxima release" until "## Archivo", else the file, else a one-liner.
-          notes_file="$RUNNER_TEMP/release-notes.md"
-          if [ -f CHANGELOG.md ]; then
-            awk '
-              /^## Próxima release/ { grab=1; next }
-              /^## Archivo/ { grab=0 }
-              grab { print }
-            ' CHANGELOG.md > "$notes_file"
-            # Trim leading blank lines
-            sed -i '/./,$!d' "$notes_file"
-          fi
-          if [ ! -s "$notes_file" ]; then
-            echo "FuckDLPSGame Store $tag (${GITHUB_SHA:0:7})." > "$notes_file"
-          fi
-          echo "Release notes preview:"; cat "$notes_file"
-          gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
-            --title "FuckDLPSGame Store $tag" --notes-file "$notes_file"
-          gh release view "$tag" --json tagName,isDraft,assets \
-            --jq '"\(.tagName) draft=\(.isDraft) " + ([.assets[] | "\(.name) \(.size)"] | join(", "))'
