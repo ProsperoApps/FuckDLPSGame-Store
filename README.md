@@ -1,0 +1,2 @@
+# FuckDLPSGame-Store
+FuckDLPSGame Store
