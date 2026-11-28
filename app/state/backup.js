@@ -3,10 +3,10 @@
 
 import { isStringList } from './read-json.js';
 
-var BACKUP_KIND = 'padrino-store/backup';
+var BACKUP_KIND = 'fdlps-store/backup';
 var BACKUP_VERSION = 1;
-var BACKUP_PREFIX = 'padrino-backup';
-var BACKUP_NAME_RE = /^padrino-backup.*\.json$/i;
+var BACKUP_PREFIX = 'fdlps-backup';
+var BACKUP_NAME_RE = /^fdlps-backup.*\.json$/i;
 var MAX_BYTES = 1024 * 1024;
 
 function pad2(n) {

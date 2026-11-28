@@ -60,7 +60,7 @@ async function checkUrl(url) {
         method: "HEAD",
         redirect: "follow",
         signal: controller.signal,
-        headers: { "User-Agent": "PadrinoStore-LinkChecker/1.0" },
+        headers: { "User-Agent": "fdlpsStore-LinkChecker/1.0" },
       });
       clearTimeout(timer);
       return { url, status: res.status, ok: res.ok, redirected: res.redirected };

@@ -11,7 +11,7 @@
     if (install.image && !fs.exists(install.image)) throw new Error(`FuckDLPSGame Store's image ${install.image} is missing`);
     const path = install.installDir ?? install.image;
     const root2 = STORAGE_ROOT.exec(path)?.[1] ?? path.replace(/\/[^/]+\/[^/]+$/, "");
-    return { ...install, workDir: `${root2}/padrino-update` };
+    return { ...install, workDir: `${root2}/fdlps-update` };
   }
   async function registeredInstall({ http, title }) {
     try {
@@ -36,9 +36,9 @@
   function imagesIn({ fs, dir, title }) {
     if (!fs.exists(dir)) return [];
     const current = `${title.toLowerCase()}.exfat`;
-    const legacy = new RegExp(`^PadrinoStore(?:-${title})?\\b.*\\.exfat$`, "i");
+    const branded = new RegExp(`^fdlps(?:Store)?(?:-${title})?\\b.*\\.exfat$`, "i");
     return fs.readDir(dir)
-      .filter((entry) => !entry.isDirectory && (entry.name.toLowerCase() === current || legacy.test(entry.name)))
+      .filter((entry) => !entry.isDirectory && (entry.name.toLowerCase() === current || branded.test(entry.name)))
       .map((entry) => ({ image: `${dir}/${entry.name}` }));
   }
   function inHomebrew({ fs, roots, title }) {

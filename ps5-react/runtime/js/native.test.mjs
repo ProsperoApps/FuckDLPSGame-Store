@@ -396,9 +396,9 @@ test('Payloads.send passes the program and request to the host and throws its er
     calls.push([program, request]);
   }}};
   try {
-    Payloads.send({program: '/download0/padrino-store/engine.elf'});
+    Payloads.send({program: '/download0/fdlps-store/engine.elf'});
     Payloads.send({program: 'relauncher.elf', request: 'RLA1\n'});
-    assert.deepEqual(calls, [['/download0/padrino-store/engine.elf', ''], ['relauncher.elf', 'RLA1\n']]);
+    assert.deepEqual(calls, [['/download0/fdlps-store/engine.elf', ''], ['relauncher.elf', 'RLA1\n']]);
     assert.throws(() => Payloads.send({}), /payloads\.send: expected a program/);
     assert.throws(() => Payloads.send({program: 'missing.elf'}), /payloads\.send: missing\.elf is missing from the app folder/);
     assert.equal(calls.length, 2, 'a refused send reaches the host for nothing');

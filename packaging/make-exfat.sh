@@ -32,7 +32,7 @@ if [ "${#args[@]}" -gt 0 ]; then set -- "${args[@]}"; else set --; fi
 
 app="${1:-}"
 out="${2:-}"
-label="${3:-PADRINO}"
+label="${3:-fdlps}"
 cluster="${4:-64K}"
 slack_mb="${EXFAT_SLACK_MB:-32}"
 

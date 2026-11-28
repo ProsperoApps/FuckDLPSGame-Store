@@ -177,14 +177,14 @@ void expect_path(const char* logical, const char* expected) {
 int main() {
   reset(true);
   initialize_filesystem_access();
-  expect_path("/download0/padrino-store/downloads.json.tmp", "/download0/padrino-store/downloads.json.tmp");
+  expect_path("/download0/fdlps-store/downloads.json.tmp", "/download0/fdlps-store/downloads.json.tmp");
   assert(fixture::files.empty() && fixture::handles.empty());
 
   reset(false);
   initialize_filesystem_access();
-  expect_path("/download0/padrino-store/downloads.json.tmp", "/data/ps5-react/PPSA99058/padrino-store/downloads.json.tmp");
+  expect_path("/download0/fdlps-store/downloads.json.tmp", "/data/ps5-react/PPSA99058/fdlps-store/downloads.json.tmp");
   expect_path("/temp0/test", "/data/ps5-react/PPSA99058/tmp/test");
-  expect_path("/download0-original/padrino-store/downloads.json", "/download0/padrino-store/downloads.json");
+  expect_path("/download0-original/fdlps-store/downloads.json", "/download0/fdlps-store/downloads.json");
   assert(console_filesystem_accessible());
   assert(fixture::files.empty() && fixture::handles.empty());
 
@@ -233,7 +233,7 @@ int main() {
   };
   initialize_filesystem_access();
   expect_path("/app0/i18n/locales/en.json", "/mnt/sandbox/PPSA99058_001/app0/i18n/locales/en.json");
-  expect_path("/download0/padrino-store/downloads.json", "/mnt/sandbox/PPSA99058_001/download0/padrino-store/downloads.json");
+  expect_path("/download0/fdlps-store/downloads.json", "/mnt/sandbox/PPSA99058_001/download0/fdlps-store/downloads.json");
   expect_path("/temp0/x", "/mnt/sandbox/PPSA99058_001/temp0/x");
 
   // Without an identity to match, the app root is the newest candidate holding the eboot.
@@ -255,15 +255,15 @@ int main() {
   // The descriptor held across elevation names the app folder wherever it is mounted.
   reset(true);
   fixture::inodes = {{"/app0", 1}};
-  fixture::held = {{"/app0", "/mnt/shadowmnt/PadrinoStore-PPSA99058_1a2b3c4d"}};
+  fixture::held = {{"/app0", "/mnt/shadowmnt/fdlpsStore-PPSA99058_1a2b3c4d"}};
   fixture::elevate = [] {
     fixture::directories = {{"/data", true}, {"/mnt", false}, {"/mnt/sandbox", false},
                             {"/mnt/sandbox/PPSA99058_000", false}, {"/mnt/sandbox/PPSA99058_000/app0", false},
-                            {"/mnt/shadowmnt", false}, {"/mnt/shadowmnt/PadrinoStore-PPSA99058_1a2b3c4d", false}};
-    fixture::inodes = {{"/mnt/shadowmnt/PadrinoStore-PPSA99058_1a2b3c4d", 1}};
+                            {"/mnt/shadowmnt", false}, {"/mnt/shadowmnt/fdlpsStore-PPSA99058_1a2b3c4d", false}};
+    fixture::inodes = {{"/mnt/shadowmnt/fdlpsStore-PPSA99058_1a2b3c4d", 1}};
   };
   initialize_filesystem_access();
-  expect_path("/app0/i18n/locales/en.json", "/mnt/shadowmnt/PadrinoStore-PPSA99058_1a2b3c4d/i18n/locales/en.json");
+  expect_path("/app0/i18n/locales/en.json", "/mnt/shadowmnt/fdlpsStore-PPSA99058_1a2b3c4d/i18n/locales/en.json");
   assert(fixture::handles.empty());
 
   // A ShadowMount install without a match: _000 holds no eboot, its /system_ex/app folder does.

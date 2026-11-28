@@ -466,7 +466,7 @@ would overstate completed data. The first progress build showed 0 MB because its
 JavaScript called `Uint8Array`, which this embedded runtime does not define.
 The console log identified the exception after opening Downloads. The binary
 API now returns ordinary byte values, and the checkpoint parser reads them
-without typed arrays. The corrected image (`PadrinoStore-progress3.exfat`, SHA-256
+without typed arrays. The corrected image (`fdlpsStore-progress3.exfat`, SHA-256
 `b57c2bb78df83e68693dbf3e2585afca3c489a6bdc6a85f21aada2a166756470`,
 `eboot.bin` SHA-256 `5260559a3c87bd5c7349ae5f5156d5ca7c08b213e42dfa018a91dddfb7fc4641`)
 was uploaded and launched through PS5Upload. After selecting **Depois** in the

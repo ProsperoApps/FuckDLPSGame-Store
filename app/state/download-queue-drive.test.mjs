@@ -108,7 +108,7 @@ test('another drive in the same port is still refused', async () => {
 test('a task saved before the id file resumes on its drive and takes the id', async () => {
   const machine = console_();
   const id = await pausedOnUsb(machine);
-  const state = '/data/padrino-store/downloads.json';
+  const state = '/data/fdlps-store/downloads.json';
   const saved = JSON.parse(machine.files.get(state));
   saved.jobs[0].rootIdentity = 'dev1:root';
   machine.files.set(state, JSON.stringify(saved));
@@ -124,10 +124,10 @@ test('a task saved before the id file resumes on its drive and takes the id', as
 test('a queue stranded in app data migrates to writable console storage and keeps its partial', async () => {
   const machine = console_();
   const id = await pausedOnUsb(machine);
-  const sandbox = '/download0/padrino-store/downloads.json';
+  const sandbox = '/download0/fdlps-store/downloads.json';
   const preferred = '/data/ps5-react/PPSA98520/queue';
   const fallback = '/data/ps5-react-PPSA98520/queue';
-  machine.files.set(sandbox, machine.files.get('/data/padrino-store/downloads.json'));
+  machine.files.set(sandbox, machine.files.get('/data/fdlps-store/downloads.json'));
   machine.files.set(sandbox + '.tmp', '');
   const mkdir = machine.fs.mkdir;
   machine.fs.mkdir = path => {
@@ -154,10 +154,10 @@ test('a queue stranded in app data migrates to writable console storage and keep
 test('migration recovers the older console data path when the preferred queue save is refused', async () => {
   const machine = console_();
   const id = await pausedOnUsb(machine);
-  const previous = '/data/ps5-react/PPSA98520/padrino-store';
+  const previous = '/data/ps5-react/PPSA98520/fdlps-store';
   const preferred = '/data/ps5-react/PPSA98520/queue';
   const fallback = '/data/ps5-react-PPSA98520/queue';
-  machine.files.set(previous + '/downloads.json', machine.files.get('/data/padrino-store/downloads.json'));
+  machine.files.set(previous + '/downloads.json', machine.files.get('/data/fdlps-store/downloads.json'));
   const rename = machine.fs.rename;
   machine.fs.rename = (source, target) => {
     if (target === preferred + '/downloads.json') throw new Error('Permission denied');

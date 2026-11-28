@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { SAVED_FILES, isRecord, isStringList, readJSON } from './read-json.js';
 import { FileSystem } from '@ps5-react/core';
 
-  var dir = `${FileSystem.dataDir}/padrino-store`;
+  var dir = `${FileSystem.dataDir}/fdlps-store`;
   function loadList(name, what) {
     const valid = SAVED_FILES[name] ?? isStringList;
     return readJSON(
@@ -13,7 +13,7 @@ import { FileSystem } from '@ps5-react/core';
       `${dir}/${name}`,
       valid === isRecord ? {} : [],
       valid,
-      (message) => console.log(`padrino: ${what}: ${message}`)
+      (message) => console.log(`fdlps: ${what}: ${message}`)
     );
   }
   // The marker decides whether the startup notice shows on the next launch, so its write is one
@@ -25,7 +25,7 @@ import { FileSystem } from '@ps5-react/core';
       FileSystem.writeFile(`${dir}/${name}.tmp`, JSON.stringify(list), { sync: SYNCED.has(name) });
       FileSystem.rename(`${dir}/${name}.tmp`, `${dir}/${name}`);
     } catch (error2) {
-      console.log(`padrino: ${what} not saved: ${error2.message}`);
+      console.log(`fdlps: ${what} not saved: ${error2.message}`);
     }
   }
   function savedList(name, what) {

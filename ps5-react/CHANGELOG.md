@@ -891,4 +891,4 @@ reorganized framework starter is not yet independently hardware-tested.
 
 ## FuckDLPSGame Store 0.1.0
 
-- Rebranding completo a FuckDLPSGame Store (PPSA99058): textos, i18n (14 idiomas), README, paleta macOS Dark, directorio de datos `padrino-store`, FEED de actualizaciones en `github.com/ProsperoApps/FuckDLPSGame-Store`, imagen `PadrinoStore.exfat`.
+- Rebranding completo a FuckDLPSGame Store (PPSA99058): textos, i18n (14 idiomas), README, paleta macOS Dark, directorio de datos `fdlps-store`, FEED de actualizaciones en `github.com/ProsperoApps/FuckDLPSGame-Store`, imagen `fdlpsStore.exfat`.

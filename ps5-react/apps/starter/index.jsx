@@ -52,4 +52,4 @@ function App() {
     </FocusScope>
   );
 }
-AppRegistry.registerComponent('padrino-proof', () => App);
+AppRegistry.registerComponent('fdlps-proof', () => App);

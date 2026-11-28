@@ -10,16 +10,16 @@ import { Archives, Downloads, FileSystem, Http, Platform } from '@ps5-react/core
 
   var TITLE = "PPSA98520";
   var FEED = "https://api.github.com/repos/ProsperoApps/FuckDLPSGame-Store/releases/latest";
-  var FEED_OVERRIDES = [`${FileSystem.dataDir}/padrino-store/update-feed`, `/data/ps5-react/${TITLE}/padrino-store/update-feed`];
+  var FEED_OVERRIDES = [`${FileSystem.dataDir}/fdlps-store/update-feed`, `/data/ps5-react/${TITLE}/fdlps-store/update-feed`];
   function location() {
-    if (Platform.OS !== "ps5") return { installDir: `${FileSystem.dataDir}/homebrew/${TITLE}`, workDir: `${FileSystem.dataDir}/padrino-update` };
+    if (Platform.OS !== "ps5") return { installDir: `${FileSystem.dataDir}/homebrew/${TITLE}`, workDir: `${FileSystem.dataDir}/fdlps-update` };
     return locateInstall({ http: Http, fs: FileSystem, title: TITLE, roots: storageRoots });
   }
-  // The release carries FuckDLPSGame-Store-vX.Y.Z.zip, uploaded by hand: the PPSA98520 folder inside.
+  // The release carries PPSA98520.zip (fixed name, no version), uploaded by hand: the PPSA98520 folder inside.
   // A folder install swaps it in with backup + rollback and relaunches; an image install is not
   // updated from the release (there is no image asset).
   function assetFor({ image, installDir }) {
-    if (Platform.OS !== "ps5" || (installDir && !image)) return (tag) => `FuckDLPSGame-Store-v${tag.replace(/^v/, "")}.zip`;
+    if (Platform.OS !== "ps5" || (installDir && !image)) return `${TITLE}.zip`;
     return null;
   }
   var updater;
@@ -42,7 +42,7 @@ import { Archives, Downloads, FileSystem, Http, Platform } from '@ps5-react/core
       version: VERSION,
       feed,
       asset: assetFor(install),
-      marker: `${FileSystem.dataDir}/padrino-store/pending-image.json`,
+      marker: `${FileSystem.dataDir}/fdlps-store/pending-image.json`,
       ...install
     });
   }
@@ -75,7 +75,7 @@ import { Archives, Downloads, FileSystem, Http, Platform } from '@ps5-react/core
           failures = 0;
           schedule(REFRESH_MS);
         } catch (error2) {
-          console.log(`padrino: update check failed: ${error2.message}`);
+          console.log(`fdlps: update check failed: ${error2.message}`);
           if (cancelled) return;
           schedule(RETRY_MS[Math.min(failures, RETRY_MS.length - 1)]);
           failures++;

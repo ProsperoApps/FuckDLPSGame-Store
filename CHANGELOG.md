@@ -10,6 +10,7 @@ El diálogo de actualización en la app lo parsea y muestra como lista.
 
 ## Próxima release
 
+- Se usa `fdlps` en el logo, la imagen local `fdlps.exfat` y el directorio de datos `fdlps-store`.
 - La tienda recupera paquetes incompletos de `/data/downloads/packages` después de un reinicio inesperado y muestra **Retomar** en Descargas y en la página del juego cuando identifica una única fuente del catálogo.
 - FIXED LINKS AND OTHER PROBLEMS
 - Las fuentes de DLPSGame (posts de downloadgameps3) leen sus enlaces del navegador del sistema y los muestran en una lista con el título de cada uno, para elegir el host; se puede volver a la lista si un enlace está caído y al pulsar de nuevo se abre el sitio y reaparece la lista

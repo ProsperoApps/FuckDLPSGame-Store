@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/half144/ps5-react/main/app.schema.json",
   "titleId": "PPSA98520",
-  "contentId": "UP9000-PPSA98520_00-PADRINOSTORE0000",
+  "contentId": "UP9000-PPSA98520_00-FDLPSSTORE000000",
   "name": "FuckDLPSGame Store",
   "version": "01.000.000",
   "render": { "width": 1920, "height": 1080 },

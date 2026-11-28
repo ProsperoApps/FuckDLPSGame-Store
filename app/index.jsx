@@ -147,15 +147,15 @@ import { SettingsScreen } from './ui/SettingsScreen.jsx';
   }
   // Which build wrote this session of app.log: a draft rebuilt with the same version is otherwise
   // indistinguishable from the one before it.
-  console.log(`[padrino] version ${VERSION} build ${BUILD.commit}${BUILD.built ? ` ${BUILD.built}` : ""}`);
+  console.log(`[fdlps] version ${VERSION} build ${BUILD.commit}${BUILD.built ? ` ${BUILD.built}` : ""}`);
   // The same files at another cluster size make an image of another size, so what app.log says about
   // the image is how a console test tells two drafts of one version apart. The free space is the
   // image's own slack, and the app reads its catalog files from this volume.
   try {
     const image = FileSystem.diskUsage(FileSystem.appDir);
-    console.log(`[padrino] image ${FileSystem.appDir}: ${(image.total / 1048576).toFixed(0)} MiB total, ` +
+    console.log(`[fdlps] image ${FileSystem.appDir}: ${(image.total / 1048576).toFixed(0)} MiB total, ` +
       `${((image.total - image.free) / 1048576).toFixed(0)} MiB in use, ${(image.free / 1048576).toFixed(0)} MiB free`);
   } catch (error) {
-    console.log(`[padrino] image ${FileSystem.appDir}: usage not read: ${error.message}`);
+    console.log(`[fdlps] image ${FileSystem.appDir}: usage not read: ${error.message}`);
   }
   AppRegistry.registerComponent("overdrive", () => () => /* @__PURE__ */ (0, jsx)(Boot, {}));

@@ -158,6 +158,7 @@
     "downloads.moved": "이동됨",
     "downloads.moving": "이동 중...",
     "downloads.notice.captured": "링크를 수집했습니다. FuckDLPSGame Store로 돌아가십시오",
+    "downloads.notice.detectingPostLinks": "링크를 찾는 중입니다. 알림이 올 때까지 아무것도 누르지 마세요.",
     "downloads.notice.postLinks": "링크를 찾았습니다. FuckDLPSGame Store로 돌아가십시오",
     "downloads.notice.complete": "다운로드 완료",
     "downloads.notice.confirm": "파일을 찾았습니다. FuckDLPSGame Store에서 확인하십시오",

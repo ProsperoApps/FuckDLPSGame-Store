@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additional attribution term: see LICENSE-ATTRIBUTION.
 // One sample per script the framework renders (docs/TEXT.md): wrapping, truncation and mixed runs.
-// The right column wraps Padrino Store's downloads notes as its 280 px text-sm boxes do at 1.5× (the
+// The right column wraps fdlps Store's downloads notes as its 280 px text-sm boxes do at 1.5× (the
 // layouts tools/test_text.py checks): lines break at spaces, CJK between characters.
 import {AppRegistry, View, Text} from '@ps5-react/core';
 import Inter from '../starter/assets/Inter-Regular.ttf';
@@ -24,15 +24,15 @@ const SAMPLES = [
 ];
 
 const NOTES = [
-  'पूरे गेम ShadowMount से इंस्टॉल होते हैं, जब कोई गेम खुला न हो। पूरा करने के लिए Padrino Store बंद करें।',
+  'पूरे गेम ShadowMount से इंस्टॉल होते हैं, जब कोई गेम खुला न हो। पूरा करने के लिए fdlps Store बंद करें।',
   'कंसोल डाउनलोड खत्म होने तक जागृत रहता है।',
-  'শেষ হওয়া গেম ShadowMount দিয়ে ইনস্টল হয়, যখন কোনো গেম খোলা থাকে না। শেষ করতে Padrino Store বন্ধ করুন।',
+  'শেষ হওয়া গেম ShadowMount দিয়ে ইনস্টল হয়, যখন কোনো গেম খোলা থাকে না। শেষ করতে fdlps Store বন্ধ করুন।',
   'কনসোল ডাউনলোড শেষ না হওয়া পর্যন্ত জেগে থাকে।',
-  'تثبيت الألعاب المنتهية عبر ShadowMount، الذي ينتظر حتى عدم فتح أي لعبة. أغلق Padrino Store لإنهاء.',
+  'تثبيت الألعاب المنتهية عبر ShadowMount، الذي ينتظر حتى عدم فتح أي لعبة. أغلق fdlps Store لإنهاء.',
   'وحدة التحكم تبقى مستيقظة حتى اكتمال التحميلات.',
-  'مکمل گیمز ShadowMount سے انسٹال ہوتی ہیں، جب کوئی گیم کھلی نہ ہو۔ مکمل کرنے کے لیے Padrino Store بند کریں۔',
-  '完了したゲームはShadowMountでインストールされ、ゲームが開いていない間に実行されます。Padrino Storeを終了すると完了します。',
-  '已完成的游戏通过 ShadowMount 安装，它会等到没有游戏运行时才开始。请关闭 Padrino Store 以让其完成。',
+  'مکمل گیمز ShadowMount سے انسٹال ہوتی ہیں، جب کوئی گیم کھلی نہ ہو۔ مکمل کرنے کے لیے fdlps Store بند کریں۔',
+  '完了したゲームはShadowMountでインストールされ、ゲームが開いていない間に実行されます。fdlps Storeを終了すると完了します。',
+  '已完成的游戏通过 ShadowMount 安装，它会等到没有游戏运行时才开始。请关闭 fdlps Store 以让其完成。',
 ];
 
 const label = {fontFamily: Inter, fontSize: 20, color: '#7f93a3', width: 90};

@@ -3,8 +3,9 @@
 .build/
 dist/
 node_modules/
-/Padrino.exfat
+/fdlps.exfat
 /update.zip
+/PPSA98520.zip
 # Python
 __pycache__/
 .venv/

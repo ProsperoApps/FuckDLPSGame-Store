@@ -21,7 +21,7 @@
     title = "PPSA98520",
     wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
   }) {
-    const directory = `${fs.dataDir}/padrino-store`;
+    const directory = `${fs.dataDir}/fdlps-store`;
     const program = `${directory}/${PROGRAM}`;
     const sidecar = `${program}.json`;
     let flight = null;
@@ -29,7 +29,7 @@
     // The feed list the app's own update reads: a local file naming a URL when the console has
     // one, then the release feed, then its mirror.
     function feeds() {
-      const overrides = [`${directory}/update-feed`, `/data/ps5-react/${title}/padrino-store/update-feed`];
+      const overrides = [`${directory}/update-feed`, `/data/ps5-react/${title}/fdlps-store/update-feed`];
       const found = overrides.find((path) => {
         try {
           return fs.exists(path);
@@ -53,7 +53,7 @@
       for (const url of feeds()) {
         try {
           const response = await http.request(url, {
-            headers: { Accept: "application/vnd.github+json", "User-Agent": "PadrinoStore" },
+            headers: { Accept: "application/vnd.github+json", "User-Agent": "fdlpsStore" },
             maxBytes: 1024 ** 2
           });
           if (!response.ok) continue;

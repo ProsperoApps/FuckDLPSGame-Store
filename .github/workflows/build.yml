@@ -91,7 +91,7 @@ jobs:
 
       - name: Package
         run: |
-          sudo bash packaging/make-exfat.sh ps5-react/dist/PPSA98520 PPSA98520.exfat PADRINO
+          sudo bash packaging/make-exfat.sh ps5-react/dist/PPSA98520 PPSA98520.exfat fdlps
           # The in-app updater fetches one name, for an image install: the image
           # alone at the root of update.zip.
           zip -q -X -j update.zip PPSA98520.exfat

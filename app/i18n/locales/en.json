@@ -158,6 +158,7 @@
     "downloads.moved": "Moved",
     "downloads.moving": "Moving...",
     "downloads.notice.captured": "Link captured, return to FuckDLPSGame Store",
+    "downloads.notice.detectingPostLinks": "Detecting links. Don’t touch anything until I let you know.",
     "downloads.notice.postLinks": "Links found, return to FuckDLPSGame Store",
     "downloads.notice.complete": "Download complete",
     "downloads.notice.confirm": "File found, confirm it in FuckDLPSGame Store",

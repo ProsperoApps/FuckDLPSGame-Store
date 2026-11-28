@@ -37,8 +37,8 @@ node_dir=$(dirname "$node")
 
 prefixes=
 tail=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
-if [ -d "$HOME/.local/padrino-sdl2" ]; then
-    prefixes=$HOME/.local/padrino-sdl2
+if [ -d "$HOME/.local/fdlps-sdl2" ]; then
+    prefixes=$HOME/.local/fdlps-sdl2
 fi
 if [ -x /opt/local/bin/cmake ]; then
     prefixes=${prefixes:+$prefixes:}/opt/local

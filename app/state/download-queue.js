@@ -172,7 +172,7 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
     helper = null,
     wait = (ms) => new Promise((resolve2) => setTimeout(resolve2, ms))
   }) {
-    const appDirectory = `${dataDir}/padrino-store`;
+    const appDirectory = `${dataDir}/fdlps-store`;
     const consoleDirectories = [stateDir, fallbackStateDir].filter(path => path && path !== appDirectory);
     const writableDirectories = [...new Set([...consoleDirectories, appDirectory])];
     let directory = consoleDirectories.find(path => durable(fs, path)) ?? appDirectory;
@@ -2173,6 +2173,7 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         if (!current()) return;
         if (!linking?.openURL(webURL(page).url)) throw new Error("The browser could not open. Retry or enter the final file link.");
         job2.captureState = "capturing";
+        notifications.show(t("downloads.notice.detectingPostLinks"), job2.title);
         change();
         const result = await session.task.done;
         if (!current()) return;
