@@ -1,7 +1,6 @@
 # FuckDLPSGame-Store
 
-FuckDLPSGame Store, una tienda de juegos para PS5 (`PPSA98520`) hecha con React sobre el framework `ps5-react`.
-
+FuckDLPSGame Store, es un scrapper para DLPSTeam.
 ## Compilar
 
 ```sh
