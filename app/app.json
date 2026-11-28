@@ -3,7 +3,7 @@
   "titleId": "PPSA98520",
   "contentId": "UP9000-PPSA98520_00-FDLPSSTORE000000",
   "name": "FuckDLPSGame Store",
-  "version": "01.000.000",
+  "version": "01.000.001",
   "render": { "width": 1920, "height": 1080 },
   "surface": { "width": 1920, "height": 1080 },
   "refreshRate": 60,
