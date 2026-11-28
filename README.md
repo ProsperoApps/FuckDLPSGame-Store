@@ -1,30 +1,31 @@
 # FuckDLPSGame-Store
 
-FuckDLPSGame Store, es un scrapper para DLPSTeam.
-## Compilar
+FuckDLPSGame Store is a scraper for DLPSTeam.
+
+## Build
 
 ```sh
-npm run setup        # una vez, después de clonar: instala las dependencias
-npm run preview      # abre la app en una ventana en el PC
-npm run dev          # igual, y se reinicia al guardar cambios en app/
-npm run build:app    # compila la app de PS5 en ps5-react/dist/PPSA98520
-npm run build        # además genera fdlps.exfat y update.zip (pide sudo para montar la imagen)
+npm run setup        # once, after cloning: installs the dependencies
+npm run preview      # opens the app in a window on the PC
+npm run dev          # same, and restarts on every save under app/
+npm run build:app    # builds the PS5 app into ps5-react/dist/PPSA98520
+npm run build        # also builds fdlps.exfat and update.zip (asks for sudo to mount the image)
 ```
 
 ## Release
 
 ```sh
-npm run release                        # compila, deja todo en 777 y genera PPSA98520.zip
-npm run release -- --ip 192.168.1.90   # además lo despliega por FTP en /data/homebrew/PPSA98520
+npm run release                        # builds, sets everything to 777 and creates PPSA98520.zip
+npm run release -- --ip 192.168.1.90   # also deploys it over FTP to /data/homebrew/PPSA98520
 ```
 
-Opciones: `--port` (FTP, por defecto 2121) y `--skip-build` para empaquetar lo que ya hay en `ps5-react/dist`.
-El zip contiene la carpeta `PPSA98520/` con todos los archivos en 777. El script solo imprime el comando
-`gh release create`; publicar el release es un paso manual.
+Options: `--port` (FTP, 2121 by default) and `--skip-build` to pack what is already in `ps5-react/dist`.
+The zip holds the `PPSA98520/` folder with every file at 777. The script only prints the
+`gh release create` command; publishing the release is a manual step.
 
-## Actualizaciones
+## Updates
 
-La app consulta `releases/latest` de este repositorio y compara el tag con `VERSION` de `app/version.js`.
-Si el tag es más nuevo, descarga el asset **`PPSA98520.zip`** (siempre ese nombre, sin versión). Para publicar
-una actualización hay que subir `VERSION` y crear un release con un tag mayor (`v1.0.1`) que lleve ese zip.
-La actualización desde el release solo aplica a la instalación como carpeta, no a la imagen exFAT.
+The app queries this repository's `releases/latest` and compares its tag with `VERSION` in `app/version.js`.
+If the tag is newer, it downloads the **`PPSA98520.zip`** asset (always that name, no version in it). To publish
+an update, raise `VERSION` and create a release with a higher tag (`v1.0.1`) that carries that zip.
+Updating from the release only applies to a folder install, not to the exFAT image.
