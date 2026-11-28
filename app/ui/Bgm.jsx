@@ -1,7 +1,7 @@
 // FuckDLPSGame Store — background music: "Morning Coffee" by HoliznaCC0 (CC0 1.0 Universal).
 // Source: https://freemusicarchive.org/track/morning-coffee — public domain, no attribution required.
 // Plays via <Video> (audio-only, repeat). Must stay mounted: unmounting closes the player.
-// MODIFIED: the music is a setting, on unless the player turns it off in Settings — while it is
+// MODIFIED: the music is a setting, off unless the player turns it on in Settings — while it is
 // off the player never mounts, which is exactly how the music stops.
 
 import { useEffect, useState } from 'react';
@@ -11,15 +11,15 @@ import { loadList, saveList } from '../state/saved.js';
 
   var BGM_SOURCE = "/app0/assets/bgm/morning-coffee.mp3";
   var BGM_VOLUME = 0.22;
-  // Kept in settings.json beside the vibration: only "off" is written, so a fresh install plays
-  // the music the way it always did. The choice takes effect at once, no restart.
+  // Kept in settings.json beside the vibration: only "on" is written, so a fresh install is silent
+  // (and so is one that never chose). The choice takes effect at once, no restart.
   var SETTINGS = "settings.json";
-  var bgmOn = loadList(SETTINGS, "settings").bgm !== false;
+  var bgmOn = loadList(SETTINGS, "settings").bgm === true;
   var listeners = /* @__PURE__ */ new Set();
   function setBgm(on) {
     bgmOn = on;
     const { bgm, ...settings } = loadList(SETTINGS, "settings");
-    saveList(SETTINGS, "settings", on ? settings : { ...settings, bgm: false });
+    saveList(SETTINGS, "settings", on ? { ...settings, bgm: true } : settings);
     for (const listener of listeners) listener(on);
   }
   function useBgm() {

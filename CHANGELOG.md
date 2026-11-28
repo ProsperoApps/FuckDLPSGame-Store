@@ -13,6 +13,8 @@ El diálogo de actualización en la app lo parsea y muestra como lista.
 - La tienda recupera paquetes incompletos de `/data/downloads/packages` después de un reinicio inesperado y muestra **Retomar** en Descargas y en la página del juego cuando identifica una única fuente del catálogo.
 - FIXED LINKS AND OTHER PROBLEMS
 - Las fuentes de DLPSGame (posts de downloadgameps3) leen sus enlaces del navegador del sistema y los muestran en una lista con el título de cada uno, para elegir el host; se puede volver a la lista si un enlace está caído y al pulsar de nuevo se abre el sitio y reaparece la lista
+- Se quita el aviso de inicio con las redes sociales: la app abre directamente en la tienda
+- La música de fondo viene desactivada por defecto; se activa en Ajustes
 - Nuevo tema de colores inspirado en DLPSGame (azul sobre fondo azul marino) y se quitan los degradados blancos sobre el fondo del título del juego, el final de géneros populares y el visor de capturas
 
 ## Archivo
