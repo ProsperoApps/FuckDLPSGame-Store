@@ -85,6 +85,39 @@ import { Text, View } from '@ps5-react/core';
       }
     );
   }
+  // Extracts a kept archive again (the "keep archives" setting): it deletes the game folder the first
+  // extraction published, so it asks twice, like the delete button.
+  var REEXTRACT = { width: 210 };
+  function ReextractButton({ id, run, onFocus, vertical }) {
+    const t2 = useT();
+    const [armed, setArmed] = (0, useState)(false);
+    (0, useEffect)(() => {
+      if (!armed) return void 0;
+      const timer = setTimeout(() => setArmed(false), ARM_MS);
+      return () => clearTimeout(timer);
+    }, [armed]);
+    return /* @__PURE__ */ (0, jsx)(
+      Button2,
+      {
+        variant: armed ? "primary" : "secondary",
+        icon: "archive",
+        label: t2(armed ? "downloads.action.reextractConfirm" : "downloads.action.reextract"),
+        style: REEXTRACT,
+        focusKey: `downloads-reextract:${id}`,
+        ...vertical,
+        onFocus,
+        onBlur: () => setArmed(false),
+        onPress: () => {
+          if (!armed) {
+            setArmed(true);
+            return;
+          }
+          setArmed(false);
+          run("reextract");
+        }
+      }
+    );
+  }
   function InfoButton({ id, onPress, onFocus, vertical }) {
     return /* @__PURE__ */ (0, jsx)(
       Button2,
@@ -123,6 +156,7 @@ import { Text, View } from '@ps5-react/core';
     const note = problem ? problem.action ? t2("downloads.problem", { title: problem.title, action: problem.action }) : problem.title : mismatch || (state === "downloaded" ? job2.message || t2("downloads.installHint") : state === "extracted" || job2.streamed ? job2.message || "" : "");
     const cdn = isOverdriveCdn(release.provider);
     const busy = BUSY.includes(state);
+    const canReextract = ["downloaded", "extracted"].includes(state) && Boolean(job2.keptArchive?.length);
     return /* @__PURE__ */ (0, jsxs)(
       View,
       {
@@ -172,6 +206,7 @@ import { Text, View } from '@ps5-react/core';
                   onPress: main.onPress
                 }
               ),
+              canReextract ? /* @__PURE__ */ (0, jsx)(ReextractButton, { id: job2.id, run: (name) => run(job2, name), onFocus, vertical: vertical("primary") }) : null,
               /* @__PURE__ */ (0, jsx)(
                 DeleteButton,
                 {

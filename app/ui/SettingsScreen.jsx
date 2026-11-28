@@ -22,6 +22,7 @@ import { EASE_OUT } from './ease.js';
 import { LEVELS, setVibrationLevel, useVibrationLevel } from './haptics.js';
 import { setLightBarEnabled, useLightBarEnabled } from './lightBar.js';
 import { LIMITS, setSpeedLimit, useSpeedLimit } from '../state/speed-limit.js';
+import { setKeepArchives, useKeepArchives } from '../state/archive-keep.js';
 import { setDeletePackages, useDeletePackages } from '../state/package-cleanup.js';
 import { MODES, setPkgMode, usePkgMode } from '../state/pkg-mode.js';
 import { ASKS, ORIGINAL, setForgeAsk, setForgeOriginal, useForgeState } from '../state/forge-ask.js';
@@ -286,6 +287,12 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
     return /* @__PURE__ */ (0, jsx)(ToggleRow, { name: "music", label: t2("settings.music"), detail: t2("settings.musicDetail"), on, onChange: setBgm });
   }
 
+  function KeepArchives() {
+    const t2 = useT();
+    const on = useKeepArchives();
+    return /* @__PURE__ */ (0, jsx)(ToggleRow, { name: "archives", label: t2("settings.keepArchives"), detail: t2("settings.keepArchivesDetail"), on, onChange: setKeepArchives });
+  }
+
   function LightBar() {
     const t2 = useT();
     const on = useLightBarEnabled();
@@ -370,6 +377,7 @@ import { FileSystem, FocusScope, Linking, ScrollView, Text, View, motion, transi
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(SpeedLimit, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DiskForDownloads, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DeletePackages, {}) }),
+      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(KeepArchives, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DeleteOriginal, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(AfterDownload, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(PkgMode, {}) }),

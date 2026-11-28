@@ -21,6 +21,7 @@ import { releaseAwake, requestAwake } from './keep-awake.js';
 import { finishedHeaders, inspectHeaders, optionalHeaders } from './archive-headers.js';
 import { mountedImages, shadowRequest, within2 } from './shadowmount.js';
 import { MARGIN2, spaceShortfall, stillNeeded } from './space.js';
+import { keepsArchives } from './archive-keep.js';
 import { deletesPackages } from './package-cleanup.js';
 import { formatBytes } from './size.js';
 import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetadata, requirePart, validateVikingCapture, vikingLinkPage } from './viking-capture.js';
@@ -904,6 +905,17 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         }
         return;
       }
+      if (job2.reextract) {
+        try {
+          active2.cancel = cancellation();
+          await reextractJob(job2);
+        } finally {
+          delete job2.reextract;
+          active2 = null;
+          pump();
+        }
+        return;
+      }
       try {
         active2.cancel = cancellation();
         const signal = active2.cancel.signal;
@@ -1216,6 +1228,40 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
       }
       return null;
     }
+    // Unity games open "<app>/Modules/Il2CppUserAssemblies.prx", and some dumps ship the file as
+    // "Il2cppUserAssemblies.prx". Windows, an exFAT image or a package ignore letter case; a folder on the
+    // console's /data does not, so the module is not found and the game's first call into it jumps to
+    // address 0 a second after it starts (SIGSEGV, RIP 0x0). PS5Upload gives such a file the spelling the
+    // eboot asks for; this does the same for the name every IL2CPP title asks for. Only in a folder called
+    // Modules, and only when exactly one file has that name in another case (a right spelling already there,
+    // or two spellings, is left alone).
+    var MODULE_SPELLINGS = ["Il2CppUserAssemblies.prx"];
+    function fixModuleCase(root2) {
+      const fixed = [];
+      const visit = (dir2, depth) => {
+        let entries;
+        try {
+          entries = fs.readDir(dir2);
+        } catch {
+          return;
+        }
+        if (/^modules$/i.test(dir2.slice(dir2.lastIndexOf("/") + 1))) {
+          for (const want of MODULE_SPELLINGS) {
+            const same = entries.filter((entry2) => !entry2.isDirectory && entry2.name.toLowerCase() === want.toLowerCase());
+            if (same.length !== 1 || same[0].name === want) continue;
+            try {
+              fs.rename(`${dir2}/${same[0].name}`, `${dir2}/${want}`);
+              fixed.push(`${dir2.slice(root2.length + 1)}/${same[0].name} -> ${want}`);
+            } catch (error2) {
+              console.log(`[download-queue] ${dir2}/${same[0].name} not renamed: ${error2.message}`);
+            }
+          }
+        }
+        if (depth < 8) for (const entry2 of entries) if (entry2.isDirectory) visit(`${dir2}/${entry2.name}`, depth + 1);
+      };
+      visit(root2, 0);
+      return fixed;
+    }
     // The extractor writes files 0666, without execute: ShadowMount mounts the folder, but its
     // eboot.bin won't launch (CE-107750-0, issue #11) until everything is opened up, as the updater
     // does for the app's own folder. A frame every 256 entries keeps a large game from stalling the UI.
@@ -1409,6 +1455,8 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
           // it was extracted; a lone folder's leftovers are only the archive's loose files.
           if (folder !== extracted && !beside) await fs.removeAsync(extracted);
           await openUp(destination);
+          const respelled = fixModuleCase(destination);
+          if (respelled.length) console.log(`[download-queue] ${job2.id}: module names given the spelling the game opens: ${respelled.join(", ")}`);
           job2.output = destination;
           job2.publishTo = destination;
           job2.artifact.nextAction = "shadowmount";
@@ -1423,6 +1471,14 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         }
       }
       change();
+      if (keepsArchives()) {
+        // Kept for the Downloads page's Re-extract: what to extract again is remembered with the job.
+        job2.keptArchive = [...files];
+        console.log(`[download-queue] ${job2.id}: archive kept (${files.length} file${files.length === 1 ? "" : "s"})`);
+        change();
+        return;
+      }
+      delete job2.keptArchive;
       try {
         await Promise.all(files.flatMap((path) => [path, `${path}.complete`]).map((path) => fs.removeAsync(path)));
         if (job2.release.parts) await fs.removeAsync(setDirectory(job2));
@@ -1861,10 +1917,9 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         log2(`storage not read: ${error2.message}`);
       }
     }
-    const deletions = /* @__PURE__ */ new WeakMap();
-    async function deleteJob(job2) {
-      const log2 = (message) => console.log(`[download-queue] delete ${job2.id}: ${message}`);
-      const paths = ownedPaths(job2);
+    // Lets ShadowMount go of a game before its files are deleted: uninstalled and unmounted, and the
+    // refusal when it still holds them. Returns the uninstall error that was tolerated, if any.
+    async function releaseFromShadowMount(job2, paths, log2) {
       let uninstall = null;
       if (job2.artifact.nextAction === "shadowmount" && platform === "ps5") {
         const check = () => mountedImages(shadowRequest2, paths, job2.root).catch((error2) => {
@@ -1911,6 +1966,56 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
           }
         }
       }
+      return uninstall;
+    }
+    // Extracts a kept archive again (job.keptArchive, see archive-keep.js). The game folder the first
+    // extraction published is released from ShadowMount and deleted, the archive stays, and then the
+    // same extraction runs as after a download. A failure before anything was deleted leaves the job as
+    // it was; one after it leaves the job failed, with its archive kept for another try.
+    async function reextractJob(job2) {
+      const log2 = (message) => console.log(`[download-queue] re-extract ${job2.id}: ${message}`);
+      const files = job2.keptArchive || [];
+      const before = job2.state;
+      let deleted = false;
+      try {
+        storageIdentity(job2);
+        if (!files.length || !files.every((path) => fs.exists(path))) throw new Error("The archive is no longer on disk. Download it again.");
+        job2.state = "extracting";
+        job2.error = "";
+        job2.message = "";
+        job2.written = 0;
+        job2.total = null;
+        change();
+        const kept = (path) => files.some((file) => path === file || path.startsWith(`${file}.`));
+        const paths = ownedPaths(job2).filter((path) => (path.startsWith(`${job2.root}/homebrew/`) || path.startsWith(`${job2.root}/downloads/extracted/`)) && !kept(path));
+        log2(`releasing ${paths.join(", ") || "nothing"}`);
+        await releaseFromShadowMount(job2, paths, log2);
+        for (const path of paths) {
+          if (!fs.exists(path)) continue;
+          await removePath(path);
+          deleted = true;
+          log2(`deleted ${path}`);
+        }
+        // As it was before its first extraction, so a retry extracts again too.
+        delete job2.output;
+        delete job2.publishTo;
+        delete job2.published;
+        job2.artifact = { ...job2.artifact, nextAction: "extraction-required", destination: job2.downloadDestination || files[0] };
+        await extract(job2, files);
+        job2.error = "";
+      } catch (error2) {
+        log2(`failed: ${error2.message}`);
+        job2.state = deleted ? "failed" : before;
+        job2.error = error2.message;
+      }
+      job2.bytesPerSecond = 0;
+      change();
+    }
+    const deletions = /* @__PURE__ */ new WeakMap();
+    async function deleteJob(job2) {
+      const log2 = (message) => console.log(`[download-queue] delete ${job2.id}: ${message}`);
+      const paths = ownedPaths(job2);
+      const uninstall = await releaseFromShadowMount(job2, paths, log2);
       const before = fs.diskUsage(job2.root).free;
       for (const path of paths) {
         if (!fs.exists(path)) continue;
@@ -2636,6 +2741,16 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         delete job2.retryAt;
         await forget(job2);
         emit2();
+        pump();
+      },
+      reextract(id) {
+        const job2 = find(id);
+        if (!["downloaded", "extracted"].includes(job2.state) || !job2.keptArchive?.length) return;
+        if (!job2.keptArchive.every((path) => fs.exists(path))) throw new Error("The archive is no longer on disk. Download it again.");
+        job2.reextract = true;
+        job2.state = "queued";
+        job2.error = "";
+        change();
         pump();
       },
       async register(id) {
