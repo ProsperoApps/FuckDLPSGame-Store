@@ -28,14 +28,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Find the static release files
+        id: releases
+        run: |
+          if compgen -G 'app/data/releases/*.json' > /dev/null; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "This checkout uses a live catalog. No static release files to audit."
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.releases.outputs.available == 'true'
         with:
           node-version: 22
 
       - name: Check every link and apply the solid answers
+        if: steps.releases.outputs.available == 'true'
         run: node tools/check-links.mjs --all --mark --out link-check-results.json
 
       - name: Commit the updated release files
+        if: steps.releases.outputs.available == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -48,7 +60,7 @@ jobs:
           fi
 
       - name: Upload the full report
-        if: always()
+        if: always() && steps.releases.outputs.available == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: link-check-results

@@ -121,16 +121,10 @@ jobs:
             ps5-react/dist/PPSA98520.receipt.json
           if-no-files-found: error
 
-      - name: Remember the baseline release
-        # The catalog update published after the release targets the release this build
-        # supersedes: the feed as this checkout has it. The publish step rewrites
-        # update-feed.json with the release being made, so the baseline is copied aside now.
-        run: cp update-feed.json "$RUNNER_TEMP/baseline-feed.json"
-
       - name: Publish the release
         # The tag is stamped from the run number, so it is always greater than what a console has
         # already installed, and the feed (releases/latest) always points here. update.zip is the
-        # asset for an image install; update-app.zip is the asset for a folder install.
+        # asset for an image install; the versioned ZIP is what the folder updater requests.
         # Release body = CHANGELOG.md section for the upcoming release (in-app "what's new" list).
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         env:
@@ -139,7 +133,9 @@ jobs:
           run=${{ github.run_number }}
           sha=$(echo "$GITHUB_SHA" | cut -c1-7)
           tag="v1.$run"
-          assets="PadrinoStore.exfat update.zip update-app.zip"
+          folder_zip="FuckDLPSGame-Store-${tag}.zip"
+          ln update-app.zip "$folder_zip"
+          assets=(PadrinoStore.exfat update.zip "$folder_zip")
           # Body: everything under "## Próxima release" until "## Archivo", else the file, else a one-liner.
           notes_file="$RUNNER_TEMP/release-notes.md"
           if [ -f CHANGELOG.md ]; then
@@ -157,38 +153,10 @@ jobs:
           echo "Release notes preview:"; cat "$notes_file"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release edit "$tag" --notes-file "$notes_file"
-            gh release upload "$tag" $assets --clobber
+            gh release upload "$tag" "${assets[@]}" --clobber
           else
-            gh release create "$tag" $assets --target "$GITHUB_SHA" \
+            gh release create "$tag" "${assets[@]}" --target "$GITHUB_SHA" \
               --title "FuckDLPSGame Store $tag" --notes-file "$notes_file"
           fi
           gh release view "$tag" --json tagName,isDraft,assets \
             --jq '"\(.tagName) draft=\(.isDraft) " + ([.assets[] | "\(.name) \(.size)"] | join(", "))'
-          # Mirror of the release as JSON for the in-app updater: same shape served from
-          # raw.githubusercontent, so the check still works when api.github.com is unreachable
-          # from the console. [skip ci] keeps this bot commit from starting another build.
-          gh api "repos/${GITHUB_REPOSITORY}/releases/tags/$tag" \
-            --jq '{tag_name, body, assets: [.assets[] | {name, size, digest, browser_download_url}]}' \
-            > update-feed.json || echo "feed mirror skipped"
-          if [ -s update-feed.json ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add update-feed.json
-            if ! git diff --cached --quiet; then
-              git commit -m "chore: refresh update feed mirror [skip ci]" || echo "feed mirror commit skipped"
-              # --autostash: the version stamp leaves version.js/app.json modified in the workspace.
-              git pull --rebase --autostash origin main && git push origin main \
-                || echo "feed mirror push skipped (release already published)"
-            fi
-          fi
-
-      - name: Publish the catalog update
-        # The incremental catalog (state/catalog-update.js) for the consoles still on the
-        # baseline release: the delta from that release's catalog to this commit, published on
-        # the catalog branch for that release's version (tools/catalog-update.py). No data
-        # changed it, this exits without touching the branch; the release above is already out
-        # either way, so a catalog failure marks the run without costing the release.
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python3 tools/catalog-update.py --feed "$RUNNER_TEMP/baseline-feed.json"
