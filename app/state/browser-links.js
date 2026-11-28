@@ -54,13 +54,12 @@ import { webURL } from './download-sources.js';
   // A vault's link names its mirror (#DataNodes), or its label does ("Dump - Filek").
   var VAULT_MIRRORS = { VikingFile: "vikingfile.com", AkiraBox: "akirabox.com", DataNodes: "datanodes.to", DataVaults: "datavaults.co", FileKeeper: "filekeeper.net", Filek: "filekeeper.net", FileDitch: "fileditchfiles.st" };
   var hostFamily = (host) => SOURCE_HOSTS.find((domains) => domains.some((domain) => host === domain || host.endsWith(`.${domain}`)));
-  function otherSourceLink(url, source) {
+  function otherSourceLink(url, page, label) {
     try {
       const family = hostFamily(webURL(plainLink(url)).host.toLowerCase());
       if (!family) return false;
-      const page = source.browserUrl || source.url;
       let host = webURL(page).host.toLowerCase();
-      if (host === "link-vault.org") host = VAULT_MIRRORS[page.split("#")[1] || (source.label || "").split(" - ").pop()] || "";
+      if (host === "link-vault.org") host = VAULT_MIRRORS[page.split("#")[1] || (label || "").split(" - ").pop()] || "";
       const chosen = hostFamily(host);
       return Boolean(chosen) && chosen !== family;
     } catch {

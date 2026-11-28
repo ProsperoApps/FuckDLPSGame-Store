@@ -58,7 +58,7 @@ import { FocusScope, Text, View, motion } from '@ps5-react/core';
       /* @__PURE__ */ (0, jsx)(Text, { style: { width: 1260, fontFamily: "Inter-Regular", fontSize: 24, color: "#8b94a7", numberOfLines: 2, ellipsizeMode: "tail", lineHeight: 36 }, children: job2.title }),
       /* @__PURE__ */ (0, jsx)(ShimmerText, { textStyle: INSTRUCTION, background: colors.surface, children: t2(`capture.${job2.captureState}`) }),
       /* @__PURE__ */ (0, jsx)(Text, { style: { width: 1260, fontFamily: "Inter-Regular", fontSize: 24, color: "#8b94a7", numberOfLines: 3, ellipsizeMode: "tail", lineHeight: 36 }, children: t2(job2.captureMode === "post" ? "capture.post.detail" : job2.captureMode === "link" ? "capture.link.detail" : "capture.detail") }),
-      job2.postChoices?.length > 1 ? /* @__PURE__ */ (0, jsx)(Button2, { label: t2("capture.post.back"), variant: "outline", onPress: () => downloadQueue().backToPostLinks(job2.id) }) : null,
+      job2.postChoices?.length ? /* @__PURE__ */ (0, jsx)(Button2, { label: t2("capture.post.back"), variant: "outline", onPress: () => downloadQueue().backToPostLinks(job2.id) }) : null,
       /* @__PURE__ */ (0, jsx)(Button2, { label: t2("download.enterLink"), variant: "outline", onPress: () => {
         downloadQueue().cancelBrowserCapture(job2.id, { manual: true });
       } }),

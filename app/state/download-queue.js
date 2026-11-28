@@ -2214,7 +2214,7 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
           if (!current()) return;
           job2.captureState = "validating";
           change();
-          if (otherSourceLink(result.url, source2)) {
+          if (otherSourceLink(result.url, job2.browserUrl, source2.label)) {
             if (rejected.length >= 6) throw new Error("Captured link belongs to another source. Reopen the page and retry.");
             console.log("[browser-capture] passed over", linkForLog(result.url), "- another source's link, scanning on");
             rejected.push(result.url);
@@ -2538,17 +2538,15 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         job2.message = t("downloads.afterVerification");
         change();
       },
-      /** A chosen host turned out dead: back to the post's list, without reading the browser again (its
-       * memory still holds the same links, which a new capture would pass over as already known). */
+      /** Reuse the post's list so the player can retry the same host or choose another. */
       backToPostLinks(id) {
         const job2 = find(id);
         const session = captures.get(id);
-        const remaining = (job2.postChoices || []).filter((link) => link !== job2.browserUrl);
-        if (job2.state !== "awaiting-browser" || !session || !remaining.length) return;
+        const choices = job2.postChoices;
+        if (job2.state !== "awaiting-browser" || !session || !choices?.length) return;
         session.attempt = null;
         session.task?.cancel();
-        job2.postLinks = remaining;
-        job2.postChoices = remaining;
+        job2.postLinks = choices;
         job2.captureMode = "post";
         job2.captureState = "choose";
         delete job2.captureError;
