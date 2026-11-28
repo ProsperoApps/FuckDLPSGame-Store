@@ -3,7 +3,7 @@
 
 import { createContext, createElement, useContext, useEffect, useState } from 'react';
 import { configure, getLocale, setLocale, subscribe, t } from './core.js';
-import { SOURCE_LOCALE, isRTL, matchLocale } from './locales.js';
+import { SOURCE_LOCALE, isRTL, isSupported, matchLocale } from './locales.js';
 import en from './locales/en.json';
 import { loadList, saveList } from '../state/saved.js';
 import { DeviceInfo, FileSystem, Fonts } from '@ps5-react/core';
@@ -18,7 +18,10 @@ import { DeviceInfo, FileSystem, Fonts } from '@ps5-react/core';
     }
   };
   var systemLocale = () => matchLocale(systemLanguage()) ?? SOURCE_LOCALE;
-  var choice = loadList(SETTINGS, "settings").language ?? null;
+  // A language chosen before its translation was removed (only English, French, European Portuguese, Spanish
+  // and Japanese remain) falls back to English, not to the system's language: its file is gone.
+  var savedLanguage = loadList(SETTINGS, "settings").language ?? null;
+  var choice = savedLanguage && !isSupported(savedLanguage) ? SOURCE_LOCALE : savedLanguage;
   function applyLocale() {
     setLocale(choice ?? systemLocale());
     Fonts.setLanguage(choice ?? systemLanguage() ?? getLocale());

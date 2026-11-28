@@ -10,6 +10,7 @@ El diálogo de actualización en la app lo parsea y muestra como lista.
 
 ## Próxima release
 
+- La app queda en cinco idiomas: inglés, francés, portugués de Portugal, español y japonés. Se quitan las otras quince traducciones; quien tuviera guardado uno de esos idiomas pasa a inglés
 - Los juegos Unity (IL2CPP) que se cerraban al segundo de abrirse, con `SIGSEGV` y `RIP 0x0`, ya arrancan: algunos volcados traen `Il2cppUserAssemblies.prx` con otra mayúscula de la que pide el `eboot` (`Il2CppUserAssemblies.prx`), Windows no lo distingue y la consola sí. Al extraer, la app le da al archivo el nombre que el juego abre, como hace PS5Upload
 - Nuevo ajuste **Conservar archivos tras extraer** (apagado por defecto) y botón **Volver a extraer** en Descargas: con el ajuste activo, el RAR o ZIP descargado no se borra y el juego se puede extraer otra vez sin volver a descargarlo; borra la carpeta publicada en `homebrew/` y repite la extracción
 - Se usa `fdlps` en el logo, la imagen local `fdlps.exfat` y el directorio de datos `fdlps-store`.
