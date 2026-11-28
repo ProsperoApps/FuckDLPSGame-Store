@@ -1,9 +1,7 @@
 name: build
 
-# Build downloadable artifacts. Releases are created manually.
+# Build downloadable artifacts. Runs only when started by hand; releases are created manually.
 on:
-  push:
-    branches: [main]
   # Manual runs can build from the branch selected in GitHub Actions.
   workflow_dispatch:
 
