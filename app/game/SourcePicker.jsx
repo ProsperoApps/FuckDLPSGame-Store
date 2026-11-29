@@ -27,7 +27,7 @@ import { Text, View, useIsFocused } from '@ps5-react/core';
     const icon = status.tone === "ok" ? "circleCheck" : status.tone === "info" ? "package" : "alert";
     return /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "center", gap: 9 }, children: [
       /* @__PURE__ */ (0, jsx)(Icon, { name: icon, size: 18, color: tint }),
-      /* @__PURE__ */ (0, jsx)(Text, { style: { width: 423, fontFamily: "Inter-Regular", fontSize: 20, color: tint, numberOfLines: 1, ellipsizeMode: "tail", lineHeight: 28 }, children: status.text })
+      /* @__PURE__ */ (0, jsx)(Text, { style: { width: 423, fontFamily: "Inter-Regular", fontSize: 20, color: tint, numberOfLines: 3, ellipsizeMode: "tail", lineHeight: 28 }, children: status.text })
     ] });
   }
   function RowFace({ icon, name, detail: detail2, size, recommended, current, cdn, status, zstd }) {
@@ -45,7 +45,7 @@ import { Text, View, useIsFocused } from '@ps5-react/core';
           // A row of the community ZSTD catalog, beside the host's name as the recommended mark is.
           zstd ? /* @__PURE__ */ (0, jsx)(View, { style: { borderRadius: 3, backgroundColor: colors.accent, paddingHorizontal: 9, paddingVertical: 2 }, children: /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", fontSize: 18, fontWeight: 600, color: colors.accentFg, lineHeight: 24 }, children: "ZSTD" }) }) : null
         ] }),
-        /* @__PURE__ */ (0, jsx)(Text, { style: [{ width: 450, fontFamily: "Inter-Regular", fontSize: 21, numberOfLines: 2, ellipsizeMode: "tail", lineHeight: 30 }, { color: ink2 }], children: detail2 || t2("sources.noDetails") }),
+        /* @__PURE__ */ (0, jsx)(Text, { style: [{ width: 450, fontFamily: "Inter-Regular", fontSize: 21, numberOfLines: 5, ellipsizeMode: "tail", lineHeight: 30 }, { color: ink2 }], children: detail2 || t2("sources.noDetails") }),
         status ? /* @__PURE__ */ (0, jsx)(StatusLine, { status }) : null
       ] }),
       /* @__PURE__ */ (0, jsx)(Text, { style: [{ width: 108, fontFamily: "Inter-Regular", fontSize: 21, textAlign: "end", lineHeight: 30 }, { color: ink2 }], children: size ?? "" }),
