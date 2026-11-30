@@ -1,4 +1,4 @@
-# FuckDLPSGame-Store
+# FuckDLPSTeam
 
 FuckDLPSTeam is a scraper for DLPSGame.
 
