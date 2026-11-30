@@ -6,6 +6,7 @@ import { jsx, jsxs } from 'react/jsx-runtime';
 import { useEffect, useMemo, useState } from 'react';
 import { BrowserCaptureDialog } from '../downloads/BrowserCaptureDialog.jsx';
 import { URLDialog } from '../downloads/URLDialog.jsx';
+import { FreeSpaceDialog } from './FreeSpaceDialog.jsx';
 import { DownloadTipsDialog } from './DownloadTipsDialog.jsx';
 import { StreamChoiceDialog } from './StreamChoiceDialog.jsx';
 import { About } from './About.jsx';
@@ -47,7 +48,7 @@ import { AnimatePresence, FocusScope, ScrollView, Text, View } from '@ps5-react/
     const [toast, setToast] = (0, useState)(null);
     const [viewing, setViewing] = (0, useState)(null);
     const { focusLater } = useNavActions();
-    const Dialog = { source: SourcePicker, options: OptionsSheet, version: VersionSheet, tips: DownloadTipsDialog, stream: StreamChoiceDialog }[dialog?.kind] ?? URLDialog;
+    const Dialog = { source: SourcePicker, options: OptionsSheet, version: VersionSheet, tips: DownloadTipsDialog, stream: StreamChoiceDialog, space: FreeSpaceDialog }[dialog?.kind] ?? URLDialog;
     // relatedGames scans every game in the catalog (state/catalog.js): one pass per render of
     // this screen is what a page used to cost. The store's feed tick is the only thing that
     // changes its result — a ZSTD merge that added games — so the pass runs for this game and
@@ -61,7 +62,17 @@ import { AnimatePresence, FocusScope, ScrollView, Text, View } from '@ps5-react/
       void loadDetail(game);
     }, [game.id]);
     const reading = detailState(game);
-    const loading = reading === "idle" || reading === "loading";
+    // The mark stays up until the description is read and the background has loaded, or failed (a stalled
+    // image gives up after BACKDROP_MS once the page is read, so the mark cannot stay for good).
+    const [backdrop, setBackdrop] = (0, useState)(false);
+    const [gaveUp, setGaveUp] = (0, useState)(false);
+    const read = reading !== "idle" && reading !== "loading";
+    (0, useEffect)(() => {
+      if (!read || backdrop) return void 0;
+      const id = setTimeout(() => setGaveUp(true), 8e3);
+      return () => clearTimeout(id);
+    }, [read, backdrop]);
+    const loading = reading !== "error" && (!read || !(backdrop || gaveUp));
     const retry = () => {
       retryDetail(game);
       void loadDetail(game);
@@ -98,7 +109,7 @@ import { AnimatePresence, FocusScope, ScrollView, Text, View } from '@ps5-react/
     };
     return /* @__PURE__ */ (0, jsx)(FocusScope, { trap: true, autoFocus: true, onBack: back2, onAction, children: /* @__PURE__ */ (0, jsxs)(View, { style: { position: "relative", flex: 1 }, children: [
       /* @__PURE__ */ (0, jsxs)(ScrollView, { style: { flex: 1 }, children: [
-        /* @__PURE__ */ (0, jsx)(GameHero, { onRequestDialog: setDialog, game, download, onBack, onDownloaded: () => setToast("complete") }),
+        /* @__PURE__ */ (0, jsx)(GameHero, { onBackdrop: setBackdrop, onRequestDialog: setDialog, game, download, onBack, onDownloaded: () => setToast("complete") }),
         /* @__PURE__ */ (0, jsxs)(View, { style: { paddingHorizontal: 48, paddingTop: 60, paddingBottom: 96 }, children: [
           /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", gap: 84 }, children: [
             /* @__PURE__ */ (0, jsxs)(View, { style: { width: 1052, gap: 84 }, children: [

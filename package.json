@@ -1,7 +1,7 @@
 {
   "name": "fdlps-store",
   "private": true,
-  "description": "FuckDLPSGame Store, a PS5 game store. The scripts wrap the ps5-react build for this app.",
+  "description": "FuckDLPSTeam, a PS5 game store. The scripts wrap the ps5-react build for this app.",
   "//": [
     "JSON has no comments; npm ignores this key.",
     "",

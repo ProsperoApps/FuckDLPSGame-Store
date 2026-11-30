@@ -20,9 +20,10 @@ import { FocusScope, Image, Text, View, VirtualList, useIsFocused } from '@ps5-r
 
   var STAGGER = 0.03;
   var COLUMNS = 5;
+  var COLUMN_GAP = 24;
   var BATCH = COLUMNS * 8;
   var CARD_WIDTH = 196;
-  var CARD_HEIGHT = 261 + DETAILED_CAPTION;
+  var CARD_HEIGHT = Math.round(CARD_WIDTH * 4 / 3) + DETAILED_CAPTION;
   var FIRST = COLUMNS * 3;
   function prioritizeGrid(games, focusedId) {
     const index = games.findIndex((game) => game.id === focusedId);
@@ -99,12 +100,14 @@ import { FocusScope, Image, Text, View, VirtualList, useIsFocused } from '@ps5-r
     return /* @__PURE__ */ (0, jsx)(
       VirtualList,
       {
-        style: { marginTop: 36 },
+        // The width of its columns as drawn (the list takes design units, the card and the gap are scaled
+        // like px()), centred in the page: its rows start at the left edge of the list.
+        style: { marginTop: 36, alignSelf: "center", width: px(COLUMNS * CARD_WIDTH + (COLUMNS - 1) * COLUMN_GAP) },
         data: games2.slice(0, filled < FIRST ? filled : limit),
         numColumns: COLUMNS,
         itemHeight: CARD_HEIGHT,
-        rowGap: 40,
-        columnGap: 24,
+        rowGap: 24,
+        columnGap: COLUMN_GAP,
         initialNumRows: 3,
         keyExtractor: (game) => game.id,
         onEndReached: () => setLimit((count) => count + BATCH),

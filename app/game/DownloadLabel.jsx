@@ -12,7 +12,7 @@ import { Icon } from '../ui/Icon.jsx';
 import { colors } from '../ui/colors.js';
 import { Text, View } from '@ps5-react/core';
 
-  var DISABLED = ["unavailable", "no-space", "removing"];
+  var DISABLED = ["unavailable", "removing"];
   var CONTENT = {
     idle: { icon: "download", text: "download.button.idle" },
     unavailable: { icon: "download", text: "download.button.unavailable" },

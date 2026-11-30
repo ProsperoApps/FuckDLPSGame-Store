@@ -120,8 +120,8 @@ import { FocusScope, ScrollView, Text, View, useIsFocused } from '@ps5-react/cor
             /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "center", gap: 20, borderRadius: 14, backgroundColor: colors.surface, paddingHorizontal: 20, paddingVertical: 16, borderWidth: 1, borderColor: HAIRLINE }, children: [
               /* @__PURE__ */ (0, jsx)(Cover, { game, label: false, style: { width: 72, height: 72, borderRadius: 8, overflow: "hidden" } }),
               /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 4 }, children: [
-                /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", fontSize: 24, fontWeight: 600, color: colors.fg, numberOfLines: 1, ellipsizeMode: "tail" }, children: game.title }),
-                /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", fontSize: 19, color: colors.muted, numberOfLines: 1, ellipsizeMode: "tail" }, children: [detail2, name].filter(Boolean).join(" \xB7 ") })
+                /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", width: 940, fontSize: 24, fontWeight: 600, color: colors.fg, lineHeight: 32 }, children: game.title }),
+                /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", width: 940, fontSize: 19, color: colors.muted, lineHeight: 27 }, children: [detail2, name].filter(Boolean).join(" \xB7 ") })
               ] }),
               size ? /* @__PURE__ */ (0, jsx)(Text, { style: { fontFamily: "Inter-Regular", fontSize: 20, fontWeight: 600, color: colors.accent }, children: size }) : null
             ] })

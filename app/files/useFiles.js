@@ -116,4 +116,4 @@ import { FileSystem, Http, Packages, Platform } from '@ps5-react/core';
     return { files, installing, install, remove, rescan, shadowMount };
   }
 
-export { finishedJobs, useFiles };
+export { finishedJobs, installedTitles, useFiles };

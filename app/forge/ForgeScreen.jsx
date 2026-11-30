@@ -290,7 +290,7 @@ import { ensureEngine, packError, recoverInterrupted } from './start-pack.js';
       : [{ button: "cross", label: "hints.compress" }, HINT.back];
 
     return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back, onAction, children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
-      /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: GUTTER, paddingTop: 40, paddingBottom: 16 }, children: [
+      /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 16 }, children: [
         /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 4 }, children: [
           /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "center", gap: 14 }, children: [
             /* @__PURE__ */ (0, jsx)(Icon, { name: "layers", size: 22, color: colors.accent }),

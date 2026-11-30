@@ -86,7 +86,7 @@ import { DownloadFormats, Platform, Text, View, motion } from '@ps5-react/core';
     };
     const begin = () => {
       if (stale) restart();
-      else if (lacking) return;
+      else if (lacking) onRequestDialog({ kind: "space", game, root: roots[storage], need: need + MARGIN2 });
       // A homebrew app has one source, its developer's GitHub release: the tips are about choosing hosts.
       else if (status === "idle" && release && !game.homebrew) onRequestDialog({ kind: "tips", game, release, submit: startNew, changeSource: () => chooseSource() });
       else if (status === "idle") startNew();

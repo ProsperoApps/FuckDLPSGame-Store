@@ -17,11 +17,13 @@ import { backgroundHold, backgroundRelease } from './state/net-turn.js';
 import { forgeEngine } from './state/forge-live.js';
 import { NavProvider, useIsImmersive, useNavActions, useNavState } from './state/nav.jsx';
 import { StoreFreeze, StoreProvider, useStoreActions, useStoreState } from './state/store.jsx';
-import { Sidebar, SIDEBAR_W } from './ui/Sidebar.jsx';
+import { Sidebar } from './ui/Sidebar.jsx';
+import { BAR_H } from './ui/tokens.js';
 import { SettingsScreen } from './ui/SettingsScreen.jsx';
   import { Legend } from './ui/Legend.jsx';
   import { Bgm } from './ui/Bgm.jsx';
   import { UpdateDialog } from './ui/UpdateDialog.jsx';
+import { ShutdownDialog } from './ui/ShutdownDialog.jsx';
   import { CatalogLoading } from './ui/CatalogLoading.jsx';
   import { useInterfaceHaptics } from './ui/haptics.js';
   import { useInterfaceSounds } from './ui/sounds.js';
@@ -47,18 +49,18 @@ import { SettingsScreen } from './ui/SettingsScreen.jsx';
   }
   function BrowseLayer({ shown }) {
     const { rtl } = useLocale();
-    const side = rtl ? { left: 0, right: SIDEBAR_W } : { left: SIDEBAR_W, right: 0 };
+    const side = { left: 0, right: 0 };
     // The store front stays mounted under every other screen; while hidden it lets its images go (the
     // decoded cache keeps them until another screen needs the room), so a game page or the Homebrew page
     // is not left fighting a full cache for its own.
-    return /* @__PURE__ */ (0, jsx)(View, { style: [{ position: "absolute", top: 0, bottom: 60, ...side }, shown ? null : { display: "none" }], children: /* @__PURE__ */ (0, jsx)(ReleaseImages, { when: !shown, children: /* @__PURE__ */ (0, jsx)(StoreFreeze, { frozen: !shown, children: /* @__PURE__ */ (0, jsx)(FocusScope, { focusKey: "page", autoFocus: true, inert: !shown, children: /* @__PURE__ */ (0, jsx)(BrowsePage, {}) }) }) }) });
+    return /* @__PURE__ */ (0, jsx)(View, { style: [{ position: "absolute", top: BAR_H, bottom: 60, ...side }, shown ? null : { display: "none" }], children: /* @__PURE__ */ (0, jsx)(ReleaseImages, { when: !shown, children: /* @__PURE__ */ (0, jsx)(StoreFreeze, { frozen: !shown, children: /* @__PURE__ */ (0, jsx)(FocusScope, { focusKey: "page", autoFocus: true, inert: !shown, children: /* @__PURE__ */ (0, jsx)(BrowsePage, {}) }) }) }) });
   }
   // The loading mark over the store front, in the same box, while the catalog has no game to show.
   function LoadingLayer({ shown }) {
     const { rtl } = useLocale();
-    const side = rtl ? { left: 0, right: SIDEBAR_W } : { left: SIDEBAR_W, right: 0 };
+    const side = { left: 0, right: 0 };
     if (!shown) return null;
-    return /* @__PURE__ */ (0, jsx)(View, { style: { position: "absolute", top: 0, bottom: 60, ...side }, children: /* @__PURE__ */ (0, jsx)(CatalogLoading, {}) });
+    return /* @__PURE__ */ (0, jsx)(View, { style: { position: "absolute", top: BAR_H, bottom: 60, ...side }, children: /* @__PURE__ */ (0, jsx)(CatalogLoading, {}) });
   }
   var WARM_DELAY_MS = 1e4;
   // The catalog reads dlpsgame.com as soon as the store is up (state/catalog.js runCatalog).
@@ -119,7 +121,7 @@ import { SettingsScreen } from './ui/SettingsScreen.jsx';
     const key = top.name === "game" ? `game:${top.id}` : top.name;
     const immersive = useIsImmersive();
     const { rtl } = useLocale();
-    const side = rtl ? { left: 0, right: SIDEBAR_W } : { left: SIDEBAR_W, right: 0 };
+    const side = { left: 0, right: 0 };
     return (
       // Arabic and Urdu mirror every row and right-align every paragraph from here.
       /* @__PURE__ */ (0, jsxs)(View, { style: [{ width: 1920, height: 1080, backgroundColor: "#0c0e13" }, { direction: rtl ? "rtl" : "ltr" }], children: [
@@ -129,10 +131,11 @@ import { SettingsScreen } from './ui/SettingsScreen.jsx';
           onBrowse ? null : (
             // No background of its own: the root's canvas shows through, so a screen change does not
             // fill the whole screen twice. `screen` lets the sidebar's Into return to where it was left.
-            /* @__PURE__ */ (0, jsx)(View, { style: immersive ? { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } : top.name === "downloads" || top.name === "files" || top.name === "compress" || top.name === "settings" ? [{ position: "absolute", top: 0, bottom: 0 }, side] : [{ position: "absolute", top: 0, bottom: 60 }, side], children: /* @__PURE__ */ (0, jsx)(FocusScope, { focusKey: "screen", children: /* @__PURE__ */ (0, jsx)(Screen, { screen: top }) }) }, key)
+            /* @__PURE__ */ (0, jsx)(View, { style: immersive ? { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } : top.name === "downloads" || top.name === "files" || top.name === "compress" || top.name === "settings" ? [{ position: "absolute", top: BAR_H, bottom: 0 }, side] : [{ position: "absolute", top: BAR_H, bottom: 60 }, side], children: /* @__PURE__ */ (0, jsx)(FocusScope, { focusKey: "screen", children: /* @__PURE__ */ (0, jsx)(Screen, { screen: top }) }) }, key)
           ),
           immersive ? null : /* @__PURE__ */ (0, jsx)(Legend, { screen: top.name, style: side }),
-          /* @__PURE__ */ (0, jsx)(UpdateDialog, {})
+          /* @__PURE__ */ (0, jsx)(UpdateDialog, {}),
+          /* @__PURE__ */ (0, jsx)(ShutdownDialog, {})
         ] })
       ] })
     );

@@ -5,12 +5,14 @@ import '../assets/Inter-Regular.ttf';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { useEffect, useMemo, useState } from 'react';
 import { FileRow } from './FileRow.jsx';
+import { RepairDialog } from './RepairDialog.jsx';
 import { StorageBar } from './StorageBar.jsx';
 import { KINDS, isPackage, totals } from './scan.js';
 import { useFiles, finishedJobs } from './useFiles.js';
 import { useT } from '../i18n/index.js';
 import { driveName, storageRoots } from '../state/downloads.js';
 import { driveIndex, lastDrive, setLastDrive } from '../state/last-drive.js';
+import { applyRepair, checkFolder } from '../state/game-folder.js';
 import { useNavActions } from '../state/nav.jsx';
 import { formatBytes } from '../state/size.js';
 import { ButtonHints } from '../ui/ButtonHints.jsx';
@@ -24,8 +26,11 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
   var ARM_MS2 = 4e3;
   var RAIL_HINTS = [HINT.select, HINT.back];
   var PACKAGE_HINTS = [{ button: "cross", label: "hints.install" }, { button: "square", label: "hints.delete" }, HINT.back];
+  var FOLDER_HINTS = [{ button: "cross", label: "hints.repair" }, { button: "square", label: "hints.delete" }, { button: "triangle", label: "hints.move" }, HINT.back];
   var FILE_HINTS = [{ button: "square", label: "hints.delete" }, { button: "triangle", label: "hints.move" }, HINT.back];
   var ARMED_HINTS = [{ button: "square", label: "hints.confirmDelete" }, HINT.back];
+  // A game folder, in the homebrew folder or just extracted: what Repair works on.
+  var repairable = (file) => file.isDirectory && (file.kind === "images" || file.kind === "extracted");
   var fileKey = (path) => `files:${path}`;
   function DriveTab({ label, detail: detail2, current, focusKey, autoFocus, onFocus, onPress }) {
     const focused = useIsFocused();
@@ -87,6 +92,27 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
     const [focused, setFocused] = (0, useState)(null);
     const [armed, setArmed] = (0, useState)(null);
     const [notice, setNotice] = (0, useState)("");
+    // The repair dialog: the check runs first, on the next tick so the dialog is up while it reads the folder.
+    const [repair, setRepair] = (0, useState)(null);
+    const openRepair = (file) => {
+      setRepair({ file, phase: "checking" });
+      setTimeout(() => {
+        try {
+          setRepair({ file, phase: "ready", plan: checkFolder(FileSystem, file.path) });
+        } catch (error2) {
+          setRepair({ file, phase: "failed", message: error2.message });
+        }
+      }, 30);
+    };
+    const runRepair = () => {
+      if (repair?.phase !== "ready") return;
+      const { file, plan } = repair;
+      setRepair({ file, phase: "working", plan });
+      applyRepair(FileSystem, plan).then(
+        (result) => setRepair({ file, phase: "done", plan, result }),
+        (error2) => setRepair({ file, phase: "failed", plan, message: error2.message })
+      );
+    };
     const { focusLater } = useNavActions();
     (0, useEffect)(() => {
       if (!armed) return void 0;
@@ -143,9 +169,9 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
       else onBack();
       return true;
     };
-    const hints = !focused ? RAIL_HINTS : armed === focused.path ? ARMED_HINTS : isPackage(focused.name) ? PACKAGE_HINTS : FILE_HINTS;
+    const hints = !focused ? RAIL_HINTS : armed === focused.path ? ARMED_HINTS : isPackage(focused.name) ? PACKAGE_HINTS : repairable(focused) ? FOLDER_HINTS : FILE_HINTS;
     return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back2, onAction, children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
-      /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: GUTTER, paddingTop: 40, paddingBottom: 16 }, children: [
+      /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 16 }, children: [
         /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 4 }, children: [
           /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "center", gap: 14 }, children: [
             /* @__PURE__ */ (0, jsx)(Icon, { name: "folder", size: 22, color: colors.accent }),
@@ -208,12 +234,13 @@ import { FileSystem, FocusScope, ScrollView, Text, View, useIsFocused } from '@p
             installing: installing?.path === file.path ? installing : null,
             shadowMount,
             onFocus: () => focusFile(file),
-            onPress: isPackage(file.name) ? () => install(file) : void 0
+            onPress: isPackage(file.name) ? () => install(file) : repairable(file) ? () => openRepair(file) : void 0
           },
           file.path
         )
       ) }) }) : /* @__PURE__ */ (0, jsx)(Empty2, {}) }),
-      /* @__PURE__ */ (0, jsx)(ButtonHints, { hints })
+      /* @__PURE__ */ (0, jsx)(ButtonHints, { hints }),
+      repair ? /* @__PURE__ */ (0, jsx)(RepairDialog, { name: repair.file.game?.title ?? repair.file.name, state: repair, onRepair: runRepair, onClose: () => { setRepair(null); rescan(); } }) : null
     ] }) });
   }
 

@@ -10,5 +10,8 @@
   var ROW_H = 72;
   var SIDEBAR_W = 88;
   var SEGMENT_H = 48;
+  // The section bar across the top (ui/Sidebar.jsx): its height, and one tab's width.
+  var BAR_H = 84;
+  var TAB_W = 176;
 
-export { GUTTER, HAIRLINE, HAIRLINE_FOCUS, RADIUS_CARD, RADIUS_PILL, ROW_H, SEGMENT_H, SIDEBAR_W, TOPBAR_H };
+export { BAR_H, TAB_W, GUTTER, HAIRLINE, HAIRLINE_FOCUS, RADIUS_CARD, RADIUS_PILL, ROW_H, SEGMENT_H, SIDEBAR_W, TOPBAR_H };

@@ -23,6 +23,7 @@ import { LEVELS, setVibrationLevel, useVibrationLevel } from './haptics.js';
 import { setLightBarEnabled, useLightBarEnabled } from './lightBar.js';
 import { LIMITS, setSpeedLimit, useSpeedLimit } from '../state/speed-limit.js';
 import { setKeepArchives, useKeepArchives } from '../state/archive-keep.js';
+import { setAutoShutdown, useAutoShutdown } from '../state/auto-shutdown-setting.js';
 import { setDeletePackages, useDeletePackages } from '../state/package-cleanup.js';
 import { MODES, setPkgMode, usePkgMode } from '../state/pkg-mode.js';
 import { ASKS, ORIGINAL, setForgeAsk, setForgeOriginal, useForgeState } from '../state/forge-ask.js';
@@ -284,6 +285,11 @@ import { FileSystem, FocusScope, ScrollView, Text, View, motion, transitions, us
     return /* @__PURE__ */ (0, jsx)(ToggleRow, { name: "music", label: t2("settings.music"), detail: t2("settings.musicDetail"), on, onChange: setBgm });
   }
 
+  function AutoShutdown() {
+    const t2 = useT();
+    const on = useAutoShutdown();
+    return /* @__PURE__ */ (0, jsx)(ToggleRow, { name: "auto-shutdown", label: t2("settings.autoShutdown"), detail: t2("settings.autoShutdownDetail"), on, onChange: setAutoShutdown });
+  }
   function KeepArchives() {
     const t2 = useT();
     const on = useKeepArchives();
@@ -363,9 +369,13 @@ import { FileSystem, FocusScope, ScrollView, Text, View, motion, transitions, us
       { key: "data", icon: "hardDrive", label: t2("settings.data") }
     ];
     const general = /* @__PURE__ */ (0, jsxs)(motion.View, { variants: listAnim, initial: "hidden", animate: "shown", style: { gap: 4 }, children: [
-      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(SpeedLimit, {}) }),
-      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DiskForDownloads, {}) }),
-      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DeletePackages, {}) }),
+      // The top rows are one scroll anchor: reaching any of them scrolls back to the very top (they fit the view).
+      /* @__PURE__ */ (0, jsxs)(View, { scrollAnchor: true, style: { gap: 4, paddingTop: 14 }, children: [
+        /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(SpeedLimit, {}) }),
+        /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DiskForDownloads, {}) }),
+        /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DeletePackages, {}) }),
+      ] }),
+      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(AutoShutdown, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(KeepArchives, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(DeleteOriginal, {}) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(AfterDownload, {}) }),
@@ -377,13 +387,13 @@ import { FileSystem, FocusScope, ScrollView, Text, View, motion, transitions, us
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(Music, {}) })
     ] });
     const language = /* @__PURE__ */ (0, jsxs)(motion.View, { variants: listAnim, initial: "hidden", animate: "shown", style: { gap: 4 }, children: [
-      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(LanguageRow, { code: "system", name: t2("language.system"), detail: nameOf(systemLocale()), checked: choice2 === null, onPress: () => pick2(null) }) }),
+      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, scrollAnchor: true, style: { paddingTop: 14 }, children: /* @__PURE__ */ (0, jsx)(LanguageRow, { code: "system", name: t2("language.system"), detail: nameOf(systemLocale()), checked: choice2 === null, onPress: () => pick2(null) }) }),
       LOCALES.map(
         ({ code, name }) => /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(LanguageRow, { code, name, detail: t2(`language.name.${code}`), checked: choice2 === code, onPress: () => pick2(code) }) }, code)
       )
     ] });
     const data = /* @__PURE__ */ (0, jsxs)(motion.View, { variants: listAnim, initial: "hidden", animate: "shown", style: { gap: 4 }, children: [
-      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(SectionLabel, { icon: "hardDrive", title: t2("settings.data"), detail: t2("settings.dataDetail") }) }),
+      /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, scrollAnchor: true, style: { paddingTop: 14 }, children: /* @__PURE__ */ (0, jsx)(SectionLabel, { icon: "hardDrive", title: t2("settings.data"), detail: t2("settings.dataDetail") }) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(StatusRow, { status }) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(FlatRow, { focusKey: "settings:export", onPress: exportNow, children: /* @__PURE__ */ (0, jsx)(LanguageFace, { name: t2("backup.export"), detail: t2("backup.exportDetail"), checked: false }) }) }),
       /* @__PURE__ */ (0, jsx)(motion.View, { variants: itemAnim, children: /* @__PURE__ */ (0, jsx)(FlatRow, { focusKey: "settings:import", onPress: () => {
@@ -392,8 +402,8 @@ import { FileSystem, FocusScope, ScrollView, Text, View, motion, transitions, us
       }, children: /* @__PURE__ */ (0, jsx)(LanguageFace, { name: t2("backup.import"), detail: t2("backup.importDetail"), checked: false }) }) }),
     ] });
     const detail2 = view === "backup" ? /* @__PURE__ */ (0, jsx)(BackupList, { onImport: applyImport, onBack: () => setView("settings") }) : category === "general" ? general : category === "language" ? language : data;
-    return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back2, onAction: () => true, children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
-      /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: GUTTER, paddingTop: 40, paddingBottom: 20 }, children: [
+    return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back2, onAction: (action) => action !== "l1" && action !== "r1", children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
+      /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 20 }, children: [
         /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 4 }, children: [
           /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "center", gap: 14 }, children: [
             /* @__PURE__ */ (0, jsx)(Icon, { name: "settings", size: 22, color: colors.accent }),
@@ -422,7 +432,11 @@ import { FileSystem, FocusScope, ScrollView, Text, View, motion, transitions, us
           )
         ) }),
         /* @__PURE__ */ (0, jsx)(View, { style: { width: 1, backgroundColor: HAIRLINE, marginRight: 36 } }),
-        /* @__PURE__ */ (0, jsx)(ScrollView, { style: { flex: 1 }, children: detail2 })
+        // Keyed by what it shows: a list that is shorter than the one before would otherwise stay scrolled past its end.
+        // The first row is a scroll anchor (it starts at the list's top), so reaching it scrolls all the way back to 0.
+        // Its own focus scope: Up and Down look among the options first. As part of the rail's scope, the rail's rows (which share
+        // their height while the list is scrolled) came out nearer than the option above and took the focus.
+        /* @__PURE__ */ (0, jsx)(FocusScope, { children: /* @__PURE__ */ (0, jsx)(ScrollView, { style: { flex: 1 }, children: /* @__PURE__ */ (0, jsx)(View, { style: { paddingBottom: 14 }, children: detail2 }) }, `${view}:${category}`) })
       ] }),
       /* @__PURE__ */ (0, jsx)(ButtonHints, { hints: SETTINGS_HINTS })
     ] }) });

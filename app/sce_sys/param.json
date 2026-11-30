@@ -15,7 +15,7 @@
   "conceptId": "98520",
   "contentBadgeType": 1,
   "contentId": "UP9000-PPSA98520_00-FUCKDLPSSTORE000",
-  "contentVersion": "01.000.002",
+  "contentVersion": "01.000.003",
   "downloadDataSize": 256,
   "gameIntent": {
     "permittedIntents": [
@@ -31,7 +31,7 @@
   "localizedParameters": {
     "defaultLanguage": "en-US",
     "en-US": {
-      "titleName": "FuckDLPSGame Store"
+      "titleName": "FuckDLPSTeam"
     }
   },
   "masterVersion": "01.00",

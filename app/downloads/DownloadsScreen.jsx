@@ -163,7 +163,7 @@ import { FocusScope, ScrollView, Text, View, motion, useIsFocused, transitions }
     ];
     return /* @__PURE__ */ (0, jsx)(FocusScope, { autoFocus: true, onBack: back2, onAction, children: /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1 }, children: [
       /* @__PURE__ */ (0, jsxs)(motion.View, { variants: listAnim, initial: "hidden", animate: "shown", style: { gap: 14 }, children: [
-        /* @__PURE__ */ (0, jsxs)(motion.View, { variants: headerAnim, style: { flexDirection: "row", alignItems: "flex-end", gap: 48, paddingHorizontal: GUTTER, paddingTop: 40, paddingBottom: 4 }, children: [
+        /* @__PURE__ */ (0, jsxs)(motion.View, { variants: headerAnim, style: { flexDirection: "row", alignItems: "flex-end", gap: 48, paddingHorizontal: GUTTER, paddingTop: 20, paddingBottom: 4 }, children: [
           /* @__PURE__ */ (0, jsxs)(View, { style: { flex: 1, gap: 4 }, children: [
             /* @__PURE__ */ (0, jsxs)(View, { style: { flexDirection: "row", alignItems: "center", gap: 14 }, children: [
               /* @__PURE__ */ (0, jsx)(Icon, { name: "download", size: 22, color: colors.accent }),

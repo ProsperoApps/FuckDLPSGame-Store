@@ -1,6 +1,6 @@
 # FuckDLPSGame-Store
 
-FuckDLPSGame Store is a scraper for DLPSGame.
+FuckDLPSTeam is a scraper for DLPSGame.
 
 ## Build
 

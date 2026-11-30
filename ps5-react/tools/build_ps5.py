@@ -254,6 +254,11 @@ def main():
     run([sdk / "bin/prospero-clang", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-o", relauncher,
          ROOT / "native/ps5/payloads/relauncher.c", "-lSceUserService", "-lSceSystemService"],
         env=env, log=BUILD / "relauncher.log")
+    # Turns the console off when the app asks (an app has no call for it).
+    power_off = BUILD / "power-off.elf"
+    run([sdk / "bin/prospero-clang", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-o", power_off,
+         ROOT / "native/ps5/payloads/power_off.c", "-lSceSystemService"],
+        env=env, log=BUILD / "power-off.log")
     capture = BUILD / "browser-capture.elf"
     browser = ROOT / "native/ps5/payloads/browser"
     run([sdk / "bin/prospero-clang", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-o", capture,
@@ -279,6 +284,7 @@ def main():
     shutil.copy2(installer, app / "pkg-installer.elf")
     run([sdk / "bin/prospero-strip", "-o", app / "rar-extract.elf", rar_extract], env=env)
     shutil.copy2(relauncher, app / "relauncher.elf")
+    shutil.copy2(power_off, app / "power-off.elf")
     shutil.copy2(capture, app / "browser-capture.elf")
     (app / "pkg-helper.elf").unlink(missing_ok=True)
     if network_ports: run([sdk / "bin/prospero-strip", "-o", app / "pkg-helper.elf", pkg_helper], env=env)

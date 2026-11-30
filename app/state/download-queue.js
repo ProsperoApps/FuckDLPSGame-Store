@@ -2753,6 +2753,17 @@ import { VIKING_PAGE_PREFIX, VIKING_PREFIX, describeVikingCapture, linkPageMetad
         change();
         pump();
       },
+      // Deletes the archive kept after extracting (job.keptArchive) and forgets it, as the extraction does when
+      // the setting is off. The extracted game stays. Used by Free up space.
+      async dropKeptArchive(id) {
+        const job2 = find(id);
+        const files = job2.keptArchive || [];
+        if (!files.length) return;
+        delete job2.keptArchive;
+        change();
+        await Promise.all(files.flatMap((path) => [path, `${path}.complete`]).map((path) => fs.removeAsync(path)));
+        if (job2.release.parts) await fs.removeAsync(setDirectory(job2));
+      },
       async register(id) {
         const job2 = find(id);
         if (job2.artifact.nextAction !== "shadowmount" || !COMPLETE.includes(job2.state)) return;

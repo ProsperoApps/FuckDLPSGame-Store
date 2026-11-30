@@ -3,7 +3,7 @@
 
 import '../assets/Inter-Regular.ttf';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BackLink } from './BackLink.jsx';
 import { DownloadButton } from './DownloadButton.jsx';
   import { COVER, LOGO } from './art.js';
@@ -23,15 +23,21 @@ import { Image, Text, View, motion } from '@ps5-react/core';
 
   var column = { hidden: {}, show: { transition: { staggerChildren: 0.06, delayChildren: 0.22 } } };
   var rise = { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: EASE_OUT } } };
-  function Backdrop({ game }) {
+  // onSettled(true) once the background has loaded, or when none is left to load (all failed, or the game has none).
+  function Backdrop({ game, onSettled }) {
     const [failed, setFailed] = (0, useState)([]);
+    const [loaded, setLoaded] = (0, useState)(null);
     const uri = [game.art.hero, ...game.shots.map((shot) => shot.url)].find((url) => url && !failed.includes(url));
+    (0, useEffect)(() => {
+      onSettled?.(!uri || loaded === uri);
+    }, [uri, loaded]);
     return uri ? /* @__PURE__ */ (0, jsx)(
       Image,
       {
         source: { uri },
         style: [{ position: "absolute", left: 0, right: 0, top: 0, height: 900, backgroundColor: "#1b1f29" }, game.art.tint ? { backgroundColor: game.art.tint } : null],
         resizeMode: "cover",
+        onLoad: () => setLoaded(uri),
         onError: () => setFailed((previous) => [...previous, uri])
       },
       uri
@@ -51,7 +57,7 @@ import { Image, Text, View, motion } from '@ps5-react/core';
       ] })
     ] });
   }
-  function GameHero({ game, download, onBack, onDownloaded, onRequestDialog }) {
+  function GameHero({ game, download, onBack, onDownloaded, onRequestDialog, onBackdrop }) {
     const t2 = useT();
     const { rtl } = useLocale();
     const { toggleWish } = useStoreActions();
@@ -60,7 +66,7 @@ import { Image, Text, View, motion } from '@ps5-react/core';
     // either named, focus took the nearest card of "More like this" past the description.
     const nextDown = game.shots.length > 0 ? "game:shots" : game.about.some((text) => text.trim()) ? "game:about" : void 0;
     return /* @__PURE__ */ (0, jsxs)(View, { scrollAnchor: true, style: { position: "relative", overflow: "hidden", borderBottomWidth: 1, borderColor: "#4da3f533" }, children: [
-      /* @__PURE__ */ (0, jsx)(Backdrop, { game }, game.id),
+      /* @__PURE__ */ (0, jsx)(Backdrop, { game, onSettled: onBackdrop }, game.id),
       /* @__PURE__ */ (0, jsx)(View, { style: rtl ? { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundGradient: { type: "linear", to: "left", stops: [{ color: "#0c0e13", offset: 0 }, { color: "#0c0e13d9", offset: 0.45 }, { color: "#0c0e1340", offset: 1 }] } } : { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundGradient: { type: "linear", to: "right", stops: [{ color: "#0c0e13", offset: 0 }, { color: "#0c0e13d9", offset: 0.45 }, { color: "#0c0e1340", offset: 1 }] } } }),
       /* @__PURE__ */ (0, jsx)(View, { style: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundGradient: { type: "linear", to: "top", stops: [{ color: "#0c0e13", offset: 0 }, { color: "transparent", offset: 0.4 }, { color: "#0c0e1366", offset: 1 }] } } }),
       /* @__PURE__ */ (0, jsxs)(View, { style: { paddingHorizontal: 48, paddingTop: 36, paddingBottom: 72 }, children: [
